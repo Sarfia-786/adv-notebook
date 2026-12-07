@@ -1,0 +1,28 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+output/
+.env
+
+.claude/
+.git.backup
+
+.vscode/
+
+.DS_Store
+**/streamlit_app/*.json
+
+CLAUDE.local.md
+claude-logs
+
+specs/
+# oss-maintainer local state
+.maintainer/profile.local.toml
+.maintainer/state/
