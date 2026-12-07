@@ -1,0 +1,10 @@
+# Ensure shell scripts always use LF so they run in Linux containers (e.g. Docker)
+*.sh text eol=lf
+
+# Imported from vendor/content-core/.gitattributes
+vendor/content-core/.maintainer/ export-ignore
+
+# Imported from vendor/esperanto/.gitattributes
+vendor/esperanto/**/CHANGELOG.md merge=union
+vendor/esperanto/**/.maintainer export-ignore
+vendor/esperanto/.maintainer/** export-ignore
