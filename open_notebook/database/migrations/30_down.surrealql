@@ -1,0 +1,6 @@
+-- Rollback Migration 30
+REMOVE TABLE adv_notebook_core_f05_state_f05;
+REMOVE TABLE adv_notebook_core_f04_state_f04;
+REMOVE TABLE adv_notebook_core_f03_state_f03;
+REMOVE TABLE adv_notebook_core_f02_state_f02;
+REMOVE TABLE adv_notebook_core_f01_state_f01;

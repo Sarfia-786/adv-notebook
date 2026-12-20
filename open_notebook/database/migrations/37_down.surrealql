@@ -1,0 +1,7 @@
+-- Migration 37 down: remove Batch 8 (R41-F36..R41-F40) tables.
+
+REMOVE TABLE IF EXISTS adv_notebook_platform_integration_bindings_f40;
+REMOVE TABLE IF EXISTS adv_notebook_desktop_sync_state_f39;
+REMOVE TABLE IF EXISTS adv_notebook_web_workspace_sessions_f38;
+REMOVE TABLE IF EXISTS adv_notebook_ecosystem_federation_links_f37;
+REMOVE TABLE IF EXISTS adv_notebook_regional_shard_directory_f36;

@@ -47,3 +47,10 @@ Or all at once: `make start-all` (status: `make status`, stop: `make stop-all`).
 | Decision log (ADRs/PDRs) | [docs/7-DEVELOPMENT/decisions/](docs/7-DEVELOPMENT/decisions/) |
 | Contribution process (Discussions → Issues → PRs) | [docs/7-DEVELOPMENT/contributing.md](docs/7-DEVELOPMENT/contributing.md) |
 | User/operator docs (install, configure, troubleshoot) | [docs/](docs/index.md) |
+
+## Production Governance & Verification Gate
+
+- **4-Layer Verification Standard**: All production changes must follow [docs/engineering/verification.md](docs/engineering/verification.md) and pass the required `Adv Notebook Verification Gate` CI status check before merging to `main`.
+- **Fail-Closed Auth Guard**: Protected API endpoints must enforce [api/auth_guard.py](api/auth_guard.py) in fail-closed mode—rejecting missing, invalid, or misconfigured credentials rather than falling back to permissive access.
+- **PR Evidence Validation**: Pull requests must include verifiable test and command evidence validated by [scripts/ci/verify-pr-evidence.mjs](scripts/ci/verify-pr-evidence.mjs).
+- **Master Tracker Rule**: Every issue and pull request must reference its parent tracker in the description using `Part of #4` or `Part of #5`.

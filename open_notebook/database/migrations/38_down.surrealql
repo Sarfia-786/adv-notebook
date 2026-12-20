@@ -1,0 +1,7 @@
+-- Migration 38 down: remove Batch 9 (R41-F41..R41-F45) tables.
+
+REMOVE TABLE IF EXISTS adv_notebook_bbox_citations_f45;
+REMOVE TABLE IF EXISTS adv_notebook_meta_workspaces_f44;
+REMOVE TABLE IF EXISTS adv_notebook_duckdb_quant_queries_f43;
+REMOVE TABLE IF EXISTS adv_notebook_large_file_splitter_f42;
+REMOVE TABLE IF EXISTS adv_notebook_unlimited_corpus_f41;

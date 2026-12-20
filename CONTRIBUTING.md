@@ -31,3 +31,9 @@ This prevents wasted effort and ensures your work aligns with the project. [See 
 ---
 
 For all contribution details, see **[docs/7-DEVELOPMENT/contributing.md](docs/7-DEVELOPMENT/contributing.md)**.
+
+## Verification Gate & Security Standards
+
+- **Verification Specification**: Review [docs/engineering/verification.md](docs/engineering/verification.md) for the 4-layer production verification standard and required checks (`Adv Notebook Verification Gate`).
+- **PR Template & Evidence**: Complete all sections of [.github/pull_request_template.md](.github/pull_request_template.md), including tracker linkage (`Part of #4` or `Part of #5`) and verification evidence.
+- **Automated Evidence Check**: Every pull request is validated by [scripts/ci/verify-pr-evidence.mjs](scripts/ci/verify-pr-evidence.mjs) to confirm required evidence and fail-closed security compliance before merge.

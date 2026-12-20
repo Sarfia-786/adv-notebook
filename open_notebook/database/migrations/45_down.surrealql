@@ -1,0 +1,7 @@
+-- Migration 45 Down: Remove Batch 16 (R41-F76..R41-F80) SCHEMAFULL tables.
+
+REMOVE TABLE IF EXISTS adv_notebook_final_launch_readiness_f80;
+REMOVE TABLE IF EXISTS adv_notebook_open_weight_model_research_f79;
+REMOVE TABLE IF EXISTS adv_notebook_library_migrator_f78;
+REMOVE TABLE IF EXISTS adv_notebook_offline_desktop_studio_f77;
+REMOVE TABLE IF EXISTS adv_notebook_hypothesis_gap_detector_f76;

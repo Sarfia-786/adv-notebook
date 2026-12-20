@@ -1,0 +1,7 @@
+-- Migration 35 down: remove Batch 6 (R41-F26..R41-F30) tables.
+
+REMOVE TABLE IF EXISTS adv_notebook_ocr_extraction_jobs_f30;
+REMOVE TABLE IF EXISTS adv_notebook_audio_media_sessions_f29;
+REMOVE TABLE IF EXISTS adv_notebook_graph_sync_entities_f28;
+REMOVE TABLE IF EXISTS adv_notebook_enterprise_scim_sync_f27;
+REMOVE TABLE IF EXISTS adv_notebook_comms_delivery_log_f26;

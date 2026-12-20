@@ -1,0 +1,7 @@
+-- Migration 36 down: remove Batch 7 (R41-F31..R41-F35) tables.
+
+REMOVE TABLE IF EXISTS adv_notebook_autonomous_agent_runs_f35;
+REMOVE TABLE IF EXISTS adv_notebook_mobile_sync_cursors_f34;
+REMOVE TABLE IF EXISTS adv_notebook_i18n_override_bundles_f33;
+REMOVE TABLE IF EXISTS adv_notebook_installed_extensions_f32;
+REMOVE TABLE IF EXISTS adv_notebook_deployment_release_meta_f31;

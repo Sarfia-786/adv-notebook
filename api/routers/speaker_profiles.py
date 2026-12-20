@@ -109,6 +109,7 @@ async def _validate_voice_models(
             not isinstance(model_id, str)
             or not model_id.startswith("model:")
             or not model_id[len("model:") :]
+            or ":" in model_id[len("model:") :]
         ):
             raise InvalidInputError(f"Invalid voice model id: {model_id}")
         try:

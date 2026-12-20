@@ -1,0 +1,77 @@
+-- Migration 42: Batch 13 (R41-F61..R41-F65, Issue #5) SCHEMAFULL state tables with composite tenant indexes,
+-- optimistic locking version, and soft-delete deleted_at.
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_publication_export_f61 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS id ON adv_notebook_publication_export_f61 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_publication_export_f61 TYPE string;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_publication_export_f61 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_publication_export_f61 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_publication_export_f61 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_publication_export_f61 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_publication_export_f61 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_publication_export_f61 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_publication_export_f61 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_publication_export_f61 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_publication_export_f61 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f61_tenant_idem ON adv_notebook_publication_export_f61 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f61_tenant_created ON adv_notebook_publication_export_f61 FIELDS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_executive_memo_f62 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS id ON adv_notebook_executive_memo_f62 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_executive_memo_f62 TYPE string;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_executive_memo_f62 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_executive_memo_f62 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_executive_memo_f62 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_executive_memo_f62 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_executive_memo_f62 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_executive_memo_f62 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_executive_memo_f62 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_executive_memo_f62 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_executive_memo_f62 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f62_tenant_idem ON adv_notebook_executive_memo_f62 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f62_tenant_created ON adv_notebook_executive_memo_f62 FIELDS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_crdt_note_pins_f63 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS id ON adv_notebook_crdt_note_pins_f63 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_crdt_note_pins_f63 TYPE string;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_crdt_note_pins_f63 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_crdt_note_pins_f63 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_crdt_note_pins_f63 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_crdt_note_pins_f63 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_crdt_note_pins_f63 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_crdt_note_pins_f63 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_crdt_note_pins_f63 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_crdt_note_pins_f63 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_crdt_note_pins_f63 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f63_tenant_idem ON adv_notebook_crdt_note_pins_f63 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f63_tenant_created ON adv_notebook_crdt_note_pins_f63 FIELDS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_source_rebac_acl_f64 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS id ON adv_notebook_source_rebac_acl_f64 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_source_rebac_acl_f64 TYPE string;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_source_rebac_acl_f64 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_source_rebac_acl_f64 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_source_rebac_acl_f64 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_source_rebac_acl_f64 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_source_rebac_acl_f64 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_source_rebac_acl_f64 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_source_rebac_acl_f64 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_source_rebac_acl_f64 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_source_rebac_acl_f64 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f64_tenant_idem ON adv_notebook_source_rebac_acl_f64 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f64_tenant_created ON adv_notebook_source_rebac_acl_f64 FIELDS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_research_microsites_f65 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS id ON adv_notebook_research_microsites_f65 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_research_microsites_f65 TYPE string;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_research_microsites_f65 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_research_microsites_f65 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_research_microsites_f65 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_research_microsites_f65 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_research_microsites_f65 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_research_microsites_f65 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_research_microsites_f65 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_research_microsites_f65 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_research_microsites_f65 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f65_tenant_idem ON adv_notebook_research_microsites_f65 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f65_tenant_created ON adv_notebook_research_microsites_f65 FIELDS tenant_id, created_at;

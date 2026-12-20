@@ -1,0 +1,4 @@
+-- Rollback Migration 29
+REMOVE TABLE prod_usage_ledger;
+REMOVE TABLE prod_tenant_membership;
+REMOVE TABLE prod_api_key;

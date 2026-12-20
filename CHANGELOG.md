@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Batch 3 Core Production Engines (`R41-F11`–`R41-F15`)**: Added SurrealDB migration 32 (`adv_notebook_telemetry_slo_windows_f11`, `adv_notebook_mcp_tool_invocations_f12`, `adv_notebook_cloudevents_outbox_f13`, `adv_notebook_search_sync_checkpoints_f14`, `adv_notebook_ci_quality_snapshots_f15`), R07 Telemetry head+tail adaptive sampler (`R41-F11`), Typed MCP Gateway & HITL approval state machine (`R41-F12`), R03 CloudEvents & Durable Workflow Bridge (`R41-F13`), R24 Hybrid Lexical-Vector Search Adapter (`R41-F14`), Automated Contract/Load/Regression CI Quality Gate (`R41-F15`), 5 Pydantic-v2 FastAPI routers with canonical + alias routes and CloudEvents 1.0 SSE, plus `<Batch3StudioPanel />` mounted in `/prod-studio` (Part of #4).
+- **Batch 2 Core Production Engines (`R41-F06`–`R41-F10`)**: Added SurrealDB migration 31 (`adv_notebook_core_f06_state_f06`..`f08`, `adv_notebook_reliability_incidents_f09`, `adv_notebook_ai_routing_traces_f10`), R11 CRDT Multiplayer Research Notes with RRF & R22 ACL bitmap pre-filtering (`R41-F06`), Structured Literature Evidence Matrix (`R41-F07`), Zotero/Obsidian/Notion Sync & MCP API (`R41-F08`), R22 Authzed ReBAC & Tenant Isolation (`R41-F09`), R38 Unified AI Router & DLP Guardrails (`R41-F10`), 5 dedicated Pydantic-v2 FastAPI routers with canonical + alias routes and CloudEvents 1.0 SSE, plus `<Batch2StudioPanel />` mounted in `/prod-studio` (Part of #4).
+- **Batch 1 Core Production Engines (`R41-F01`–`R41-F05`)**: Added SurrealDB migration 30 (`adv_notebook_core_f01_state_f01`..`adv_notebook_core_f05_state_f05`), shared `core/prod_kernel.py`, centralized fail-closed `api/auth_guard.py`, dedicated Pydantic-v2 FastAPI routers with canonical roadmap slugs and semantic aliases for Graph RAG (`R41-F01`), 646-Lang Multi-Speaker Podcasts (`R41-F02`), Interactive Live Voice Q&A (`R41-F03`), Clickable PDF Bounding Citations (`R41-F04`), and Local Audio/Meeting Ingestion (`R41-F05`), plus the mounted `/prod-studio` Next.js CRUD console (Part of #4).
+
 ### Changed
 
 - Disabled automatic dependency pull requests to preserve the single-branch repository layout.
@@ -734,3 +740,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Dependencies
 - Updated next.js to 15.4.10
 - Updated httpx to >=0.27.0 for SSL fix
+
+### Batch 4 (`R41-F16`–`R41-F20`, Part of #4)
+- Added SurrealDB Migration `33.surrealql` / `33_down.surrealql` with `SCHEMAFULL` tenant-indexed tables for API key grants, storage partitions, E2EE security audit ledger, onboarding progress, and billing entitlements.
+- Implemented `R41-F16` (`sdk/v1` + `/sdk-v1`), `R41-F17` (`db/storage` + `/storage-partitions`), `R41-F18` (`security/e2ee` + `/e2ee-vault` with AES-256-GCM & fail-closed downgrade guard), `R41-F19` (`ux/onboarding` + `/onboarding-importer`), and `R41-F20` (`billing/metering` + `/billing-metering` with HMAC-SHA256 webhook verification & immutable usage ledger).
+- Mounted `<Batch4StudioPanel />` in `frontend/src/app/(dashboard)/prod-studio/page.tsx`.
+
+### Batch 5 (`R41-F21`–`R41-F25`, Part of #4)
+- Added SurrealDB Migration `34.surrealql` / `34_down.surrealql` with `SCHEMAFULL` tenant-indexed tables for edge perf benchmarks, CRDT co-editing snapshots, embedded BI schedules, deterministic PDF export jobs, and feature flag experiment assignments.
+- Implemented `R41-F21` (`core/perf` + `/perf-cache`), `R41-F22` (`collab/crdt` + `/collab-crdt`), `R41-F23` (`analytics/bi` + `/bi-embed` with short-lived HMAC-SHA256 embed JWTs), `R41-F24` (`export/pdf` + `/pdf-export` with deterministic AST/HTML serialization & SSRF guard), and `R41-F25` (`flags/growthbook` + `/feature-flags` with SHA-256 sticky bucketing & kill-switch).
+- Mounted `<Batch5StudioPanel />` in `frontend/src/app/(dashboard)/prod-studio/page.tsx`.
+
+### Batch 6 (`R41-F26`–`R41-F30`, Part of #4)
+- Added SurrealDB Migration `35.surrealql` / `35_down.surrealql` with `SCHEMAFULL` tenant-indexed tables for branded email delivery logs, enterprise SCIM sync, LightRAG multi-hop entities, voice multimodal sessions, and neural OCR extraction jobs.
+- Implemented `R41-F26` (`comms/email` + `/email-edge` with DKIM HMAC-SHA256 signing & SSRF guard), `R41-F27` (`enterprise/sso` + `/enterprise-sso` with SCIM-to-ReBAC tuple mapping & audit chain), `R41-F28` (`ai/graph_rag` + `/lightrag-multihop` with Kahn's DAG cycle check & multi-hop BFS), `R41-F29` (`voice/multimodal` + `/voice-multimodal`), and `R41-F30` (`ingest/ocr` + `/ocr-ingest` with confidence-routed OCR engine selection & SSRF guard).
+- Mounted `<Batch6StudioPanel />` in `frontend/src/app/(dashboard)/prod-studio/page.tsx`.
+
+### Batch 7 (`R41-F31`–`R41-F35`, Part of #4)
+- Added SurrealDB Migration `36.surrealql` / `36_down.surrealql` with `SCHEMAFULL` tenant-indexed tables for sovereign GitOps deployment releases, sandboxed plugin extensions, i18n RTL compliance bundles, offline PWA sync cursors, and autonomous agent v2 runs.
+- Implemented `R41-F31` (`deploy/sovereign` + `/sovereign-deploy`), `R41-F32` (`plugins/runtime` + `/plugin-runtime`), `R41-F33` (`ux/i18n` + `/i18n-pack`), `R41-F34` (`mobile/pwa` + `/pwa-sync`), and `R41-F35` (`ai/autonomous_v2` + `/autonomous-v2`).
+- Mounted `<Batch7StudioPanel />` in `frontend/src/app/(dashboard)/prod-studio/page.tsx`.
+
+### Batch 8 (`R41-F36`–`R41-F40`, Part of #4 — 100% Issue #4 Complete)
+- Added SurrealDB Migration `37.surrealql` / `37_down.surrealql` with `SCHEMAFULL` tenant-indexed tables for multi-region geo-replication shards, cross-org federation links, standalone web sessions, desktop vault sync cursors, and P6 StrataIQ platform bindings.
+- Implemented `R41-F36` (`infra/multi_region` + `/multi-region`), `R41-F37` (`enterprise/federation` + `/federation`), `R41-F38` (`apps/web_shell` + `/api/v2/session/bootstrap`), `R41-F39` (`apps/desktop_vault` + `/desktop-vault`), and `R41-F40` (`packages/platform_adapter` + `/platform-p6`).
+- Mounted `<Batch8StudioPanel />` in `frontend/src/app/(dashboard)/prod-studio/page.tsx`.
+
+### Batch 9 (`R41-F41`–`R41-F45`, Part of #5)
+- Added SurrealDB Migration `38.surrealql` / `38_down.surrealql` with `SCHEMAFULL` tenant-indexed tables for unlimited-scale corpora, large-file streaming OCR splitters, DuckDB quantitative queries, cross-notebook meta-workspaces, and visual bounding-box citations.
+- Implemented `R41-F41` (`research/corpus_scale` + `/unlimited-corpus`), `R41-F42` (`research/large_file_ocr` + `/large-file-splitter`), `R41-F43` (`research/duckdb_quant` + `/duckdb-quant`), `R41-F44` (`research/meta_workspace` + `/meta-workspace`), and `R41-F45` (`research/bbox_citations` + `/bbox-citations`).
+- Mounted `<Batch9StudioPanel />` in `frontend/src/app/(dashboard)/prod-studio/page.tsx`.
+
+### Batch 10 (`R41-F46`–`R41-F50`, Part of #5)
+- Added SurrealDB Migration `39.surrealql` / `39_down.surrealql` with `SCHEMAFULL` tenant-indexed tables for media timestamp citations, contradiction matrices, zero-parametric audits, audio script studios, and interactive podcast sessions.
+- Implemented `R41-F46` (`research/media_timestamps` + `/media-timestamps`), `R41-F47` (`research/contradiction_matrix` + `/contradiction-matrix`), `R41-F48` (`research/zero_parametric_audit` + `/zero-parametric-audit`), `R41-F49` (`research/audio_script_studio` + `/audio-script-studio`), and `R41-F50` (`research/interactive_podcast` + `/interactive-podcast`).
+- Mounted `<Batch10StudioPanel />` in `frontend/src/app/(dashboard)/prod-studio/page.tsx`.

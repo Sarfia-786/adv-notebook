@@ -76,7 +76,7 @@ try:
 except HTTPException:
     raise
 except OpenNotebookError:
-    raise                      # reaches the global handler with its real status
+    raise  # reaches the global handler with its real status
 except Exception as e:
     logger.exception(f"Error updating notebook: {e}")
     raise HTTPException(status_code=500, detail="Error updating notebook")

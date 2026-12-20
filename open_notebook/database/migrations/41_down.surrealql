@@ -1,0 +1,7 @@
+-- Migration 41 Down: Remove Batch 12 (R41-F56..R41-F60) SCHEMAFULL tables.
+
+REMOVE TABLE IF EXISTS adv_notebook_fsrs_flashcards_f60;
+REMOVE TABLE IF EXISTS adv_notebook_extraction_tables_f59;
+REMOVE TABLE IF EXISTS adv_notebook_mind_map_canvas_f58;
+REMOVE TABLE IF EXISTS adv_notebook_source_diff_alerts_f57;
+REMOVE TABLE IF EXISTS adv_notebook_web_clipper_f56;

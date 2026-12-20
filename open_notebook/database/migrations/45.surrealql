@@ -1,0 +1,77 @@
+-- Migration 45: Batch 16 (R41-F76..R41-F80, Issue #5) SCHEMAFULL state tables with composite tenant indexes,
+-- optimistic locking version, and soft-delete deleted_at.
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_hypothesis_gap_detector_f76 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS id ON adv_notebook_hypothesis_gap_detector_f76 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_hypothesis_gap_detector_f76 TYPE string;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_hypothesis_gap_detector_f76 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_hypothesis_gap_detector_f76 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_hypothesis_gap_detector_f76 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_hypothesis_gap_detector_f76 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_hypothesis_gap_detector_f76 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_hypothesis_gap_detector_f76 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_hypothesis_gap_detector_f76 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_hypothesis_gap_detector_f76 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_hypothesis_gap_detector_f76 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f76_tenant_idem ON adv_notebook_hypothesis_gap_detector_f76 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f76_tenant_created ON adv_notebook_hypothesis_gap_detector_f76 FIELDS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_offline_desktop_studio_f77 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS id ON adv_notebook_offline_desktop_studio_f77 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_offline_desktop_studio_f77 TYPE string;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_offline_desktop_studio_f77 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_offline_desktop_studio_f77 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_offline_desktop_studio_f77 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_offline_desktop_studio_f77 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_offline_desktop_studio_f77 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_offline_desktop_studio_f77 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_offline_desktop_studio_f77 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_offline_desktop_studio_f77 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_offline_desktop_studio_f77 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f77_tenant_idem ON adv_notebook_offline_desktop_studio_f77 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f77_tenant_created ON adv_notebook_offline_desktop_studio_f77 FIELDS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_library_migrator_f78 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS id ON adv_notebook_library_migrator_f78 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_library_migrator_f78 TYPE string;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_library_migrator_f78 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_library_migrator_f78 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_library_migrator_f78 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_library_migrator_f78 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_library_migrator_f78 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_library_migrator_f78 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_library_migrator_f78 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_library_migrator_f78 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_library_migrator_f78 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f78_tenant_idem ON adv_notebook_library_migrator_f78 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f78_tenant_created ON adv_notebook_library_migrator_f78 FIELDS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_open_weight_model_research_f79 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS id ON adv_notebook_open_weight_model_research_f79 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_open_weight_model_research_f79 TYPE string;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_open_weight_model_research_f79 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_open_weight_model_research_f79 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_open_weight_model_research_f79 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_open_weight_model_research_f79 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_open_weight_model_research_f79 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_open_weight_model_research_f79 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_open_weight_model_research_f79 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_open_weight_model_research_f79 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_open_weight_model_research_f79 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f79_tenant_idem ON adv_notebook_open_weight_model_research_f79 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f79_tenant_created ON adv_notebook_open_weight_model_research_f79 FIELDS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_final_launch_readiness_f80 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS id ON adv_notebook_final_launch_readiness_f80 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_final_launch_readiness_f80 TYPE string;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_final_launch_readiness_f80 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_final_launch_readiness_f80 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_final_launch_readiness_f80 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_final_launch_readiness_f80 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_final_launch_readiness_f80 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_final_launch_readiness_f80 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_final_launch_readiness_f80 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_final_launch_readiness_f80 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_final_launch_readiness_f80 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f80_tenant_idem ON adv_notebook_final_launch_readiness_f80 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f80_tenant_created ON adv_notebook_final_launch_readiness_f80 FIELDS tenant_id, created_at;

@@ -1,0 +1,7 @@
+-- Migration 42 Down: Remove Batch 13 (R41-F61..R41-F65) SCHEMAFULL tables.
+
+REMOVE TABLE IF EXISTS adv_notebook_research_microsites_f65;
+REMOVE TABLE IF EXISTS adv_notebook_source_rebac_acl_f64;
+REMOVE TABLE IF EXISTS adv_notebook_crdt_note_pins_f63;
+REMOVE TABLE IF EXISTS adv_notebook_executive_memo_f62;
+REMOVE TABLE IF EXISTS adv_notebook_publication_export_f61;

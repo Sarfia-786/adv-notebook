@@ -1,0 +1,77 @@
+-- Migration 39: Batch 10 (R41-F46..R41-F50, Issue #5) SCHEMAFULL state tables with composite tenant indexes,
+-- optimistic locking version, and soft-delete deleted_at.
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_media_timestamps_f46 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS id ON adv_notebook_media_timestamps_f46 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_media_timestamps_f46 TYPE string;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_media_timestamps_f46 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_media_timestamps_f46 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_media_timestamps_f46 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_media_timestamps_f46 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_media_timestamps_f46 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_media_timestamps_f46 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_media_timestamps_f46 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_media_timestamps_f46 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_media_timestamps_f46 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f46_tenant_idem ON adv_notebook_media_timestamps_f46 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f46_tenant_created ON adv_notebook_media_timestamps_f46 FIELDS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_contradiction_matrix_f47 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS id ON adv_notebook_contradiction_matrix_f47 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_contradiction_matrix_f47 TYPE string;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_contradiction_matrix_f47 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_contradiction_matrix_f47 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_contradiction_matrix_f47 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_contradiction_matrix_f47 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_contradiction_matrix_f47 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_contradiction_matrix_f47 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_contradiction_matrix_f47 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_contradiction_matrix_f47 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_contradiction_matrix_f47 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f47_tenant_idem ON adv_notebook_contradiction_matrix_f47 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f47_tenant_created ON adv_notebook_contradiction_matrix_f47 FIELDS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_zero_parametric_audit_f48 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS id ON adv_notebook_zero_parametric_audit_f48 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_zero_parametric_audit_f48 TYPE string;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_zero_parametric_audit_f48 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_zero_parametric_audit_f48 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_zero_parametric_audit_f48 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_zero_parametric_audit_f48 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_zero_parametric_audit_f48 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_zero_parametric_audit_f48 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_zero_parametric_audit_f48 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_zero_parametric_audit_f48 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_zero_parametric_audit_f48 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f48_tenant_idem ON adv_notebook_zero_parametric_audit_f48 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f48_tenant_created ON adv_notebook_zero_parametric_audit_f48 FIELDS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_audio_script_studio_f49 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS id ON adv_notebook_audio_script_studio_f49 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_audio_script_studio_f49 TYPE string;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_audio_script_studio_f49 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_audio_script_studio_f49 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_audio_script_studio_f49 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_audio_script_studio_f49 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_audio_script_studio_f49 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_audio_script_studio_f49 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_audio_script_studio_f49 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_audio_script_studio_f49 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_audio_script_studio_f49 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f49_tenant_idem ON adv_notebook_audio_script_studio_f49 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f49_tenant_created ON adv_notebook_audio_script_studio_f49 FIELDS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_interactive_podcast_f50 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS id ON adv_notebook_interactive_podcast_f50 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_interactive_podcast_f50 TYPE string;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_interactive_podcast_f50 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_interactive_podcast_f50 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_interactive_podcast_f50 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_interactive_podcast_f50 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_interactive_podcast_f50 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_interactive_podcast_f50 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_interactive_podcast_f50 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_interactive_podcast_f50 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_interactive_podcast_f50 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f50_tenant_idem ON adv_notebook_interactive_podcast_f50 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f50_tenant_created ON adv_notebook_interactive_podcast_f50 FIELDS tenant_id, created_at;
