@@ -1,0 +1,61 @@
+"""R41-F54: Live Auto-Syncing Source Connectors (Google Drive, Notion, Git, arXiv, RSS/Atom)."""
+
+from research.live_connectors.live_auto_syncing_source_connectors_adapter import (
+    LiveConnectorsRepository,
+    build_known_items_map,
+    compute_incremental_diff,
+    compute_manifest_sha256,
+    validate_connector_source_url,
+    validate_cron_expression,
+)
+from research.live_connectors.live_auto_syncing_source_connectors_schema import (
+    ALIAS_ROUTE,
+    CANONICAL_ROUTE,
+    CONTRACT_VERSION,
+    EVENT_TYPE,
+    FEATURE_ID,
+    TABLE_NAME,
+    ConnectorCreateRequest,
+    ConnectorItem,
+    ConnectorListResponse,
+    ConnectorRunResponse,
+    ConnectorStatus,
+    ConnectorSyncRequest,
+    ConnectorType,
+    ConnectorUpdateRequest,
+    KnownItemMeta,
+    SyncDiffResult,
+)
+from research.live_connectors.live_auto_syncing_source_connectors_service import (
+    LiveConnectorsService,
+    get_live_connectors_service,
+    reset_live_connectors_service,
+)
+
+__all__ = [
+    "ALIAS_ROUTE",
+    "CANONICAL_ROUTE",
+    "CONTRACT_VERSION",
+    "EVENT_TYPE",
+    "FEATURE_ID",
+    "TABLE_NAME",
+    "ConnectorCreateRequest",
+    "ConnectorItem",
+    "ConnectorListResponse",
+    "ConnectorRunResponse",
+    "ConnectorStatus",
+    "ConnectorSyncRequest",
+    "ConnectorType",
+    "ConnectorUpdateRequest",
+    "KnownItemMeta",
+    "LiveConnectorsRepository",
+    "LiveConnectorsService",
+    "SyncDiffResult",
+    "build_known_items_map",
+    "compute_incremental_diff",
+    "compute_manifest_sha256",
+    "get_live_connectors_service",
+    "reset_live_connectors_service",
+    "validate_connector_source_url",
+    "validate_cron_expression",
+]
