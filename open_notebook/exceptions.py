@@ -123,3 +123,7 @@ def name_conflict(entity: str, name: str) -> ConflictError:
     "an". ``Episode profile 'daily' already exists`` reads the same either way.
     """
     return ConflictError(f"{entity.capitalize()} '{name}' already exists")
+
+
+class ServiceUnavailableError(OpenNotebookError):
+    """A required shared service or a circuit breaker rejected the request."""

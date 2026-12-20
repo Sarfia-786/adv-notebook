@@ -1,32 +1,43 @@
 -- Migration 29: Production auth, tenant membership, and immutable usage ledger
 -- Part of #4 (Phase 0 Foundation)
 
-DEFINE TABLE prod_api_key SCHEMAFULL;
-DEFINE FIELD tenant_id ON TABLE prod_api_key TYPE string;
-DEFINE FIELD actor_id ON TABLE prod_api_key TYPE string;
-DEFINE FIELD lookup_hash ON TABLE prod_api_key TYPE string;
-DEFINE FIELD roles ON TABLE prod_api_key TYPE array<string>;
-DEFINE FIELD revoked ON TABLE prod_api_key TYPE bool DEFAULT false;
-DEFINE FIELD e2ee_key_id ON TABLE prod_api_key TYPE option<string>;
-DEFINE FIELD created_at ON TABLE prod_api_key TYPE string;
-DEFINE INDEX idx_prod_api_key_hash ON TABLE prod_api_key COLUMNS lookup_hash UNIQUE;
-DEFINE INDEX idx_prod_api_key_tenant ON TABLE prod_api_key COLUMNS tenant_id, actor_id;
+DEFINE TABLE IF NOT EXISTS prod_api_key SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS tenant_id ON TABLE prod_api_key TYPE string;
+DEFINE FIELD IF NOT EXISTS actor_id ON TABLE prod_api_key TYPE string;
+DEFINE FIELD IF NOT EXISTS lookup_hash ON TABLE prod_api_key TYPE string;
+DEFINE FIELD IF NOT EXISTS roles ON TABLE prod_api_key TYPE array<string>;
+DEFINE FIELD IF NOT EXISTS revoked ON TABLE prod_api_key TYPE bool DEFAULT false;
+DEFINE FIELD IF NOT EXISTS e2ee_key_id ON TABLE prod_api_key TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON TABLE prod_api_key TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_prod_api_key_hash ON TABLE prod_api_key COLUMNS lookup_hash UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_prod_api_key_tenant ON TABLE prod_api_key COLUMNS tenant_id, actor_id;
 
-DEFINE TABLE prod_tenant_membership SCHEMAFULL;
-DEFINE FIELD tenant_id ON TABLE prod_tenant_membership TYPE string;
-DEFINE FIELD actor_id ON TABLE prod_tenant_membership TYPE string;
-DEFINE FIELD roles ON TABLE prod_tenant_membership TYPE array<string>;
-DEFINE FIELD active ON TABLE prod_tenant_membership TYPE bool DEFAULT true;
-DEFINE FIELD created_at ON TABLE prod_tenant_membership TYPE string;
-DEFINE FIELD updated_at ON TABLE prod_tenant_membership TYPE string;
-DEFINE INDEX idx_prod_membership_tenant_actor ON TABLE prod_tenant_membership COLUMNS tenant_id, actor_id UNIQUE;
+DEFINE TABLE IF NOT EXISTS prod_tenant_membership SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS tenant_id ON TABLE prod_tenant_membership TYPE string;
+DEFINE FIELD IF NOT EXISTS actor_id ON TABLE prod_tenant_membership TYPE string;
+DEFINE FIELD IF NOT EXISTS roles ON TABLE prod_tenant_membership TYPE array<string>;
+DEFINE FIELD IF NOT EXISTS active ON TABLE prod_tenant_membership TYPE bool DEFAULT true;
+DEFINE FIELD IF NOT EXISTS created_at ON TABLE prod_tenant_membership TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON TABLE prod_tenant_membership TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_prod_membership_tenant_actor ON TABLE prod_tenant_membership COLUMNS tenant_id, actor_id UNIQUE;
 
-DEFINE TABLE prod_usage_ledger SCHEMAFULL;
-DEFINE FIELD tenant_id ON TABLE prod_usage_ledger TYPE string;
-DEFINE FIELD feature_id ON TABLE prod_usage_ledger TYPE string;
-DEFINE FIELD run_id ON TABLE prod_usage_ledger TYPE string;
-DEFINE FIELD units ON TABLE prod_usage_ledger TYPE int;
-DEFINE FIELD idempotency_key ON TABLE prod_usage_ledger TYPE string;
-DEFINE FIELD recorded_at ON TABLE prod_usage_ledger TYPE string;
-DEFINE INDEX idx_prod_usage_tenant_feature ON TABLE prod_usage_ledger COLUMNS tenant_id, feature_id, recorded_at;
-DEFINE INDEX idx_prod_usage_idempotency ON TABLE prod_usage_ledger COLUMNS tenant_id, feature_id, idempotency_key UNIQUE;
+DEFINE TABLE IF NOT EXISTS prod_usage_ledger SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS tenant_id ON TABLE prod_usage_ledger TYPE string;
+DEFINE FIELD IF NOT EXISTS feature_id ON TABLE prod_usage_ledger TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON TABLE prod_usage_ledger TYPE string;
+DEFINE FIELD IF NOT EXISTS units ON TABLE prod_usage_ledger TYPE int;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON TABLE prod_usage_ledger TYPE string;
+DEFINE FIELD IF NOT EXISTS recorded_at ON TABLE prod_usage_ledger TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_prod_usage_tenant_feature ON TABLE prod_usage_ledger COLUMNS tenant_id, feature_id, recorded_at;
+DEFINE INDEX IF NOT EXISTS idx_prod_usage_idempotency ON TABLE prod_usage_ledger COLUMNS tenant_id, feature_id, idempotency_key UNIQUE;
+
+DEFINE FIELD IF NOT EXISTS expires_at ON prod_api_key TYPE option<string>;
+DEFINE TABLE IF NOT EXISTS prod_revoked_session SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS revoked_at ON prod_revoked_session TYPE datetime DEFAULT time::now();
+DEFINE TABLE IF NOT EXISTS prod_policy SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS tokens ON prod_policy TYPE float;
+DEFINE FIELD IF NOT EXISTS last_ms ON prod_policy TYPE int;
+DEFINE FIELD IF NOT EXISTS failures ON prod_policy TYPE array<int>;
+DEFINE FIELD IF NOT EXISTS opened_ms ON prod_policy TYPE int;
+DEFINE FIELD IF NOT EXISTS probe_ms ON prod_policy TYPE int;
+DEFINE EVENT IF NOT EXISTS immutable_usage ON prod_usage_ledger WHEN $event IN ['DELETE', 'UPDATE'] THEN { THROW 'Usage entries are immutable'; };

@@ -2,8 +2,9 @@
 -- optimistic locking version, and soft-delete deleted_at.
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_deployment_release_meta_f31 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_deployment_release_meta_f31 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_deployment_release_meta_f31 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_deployment_release_meta_f31 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_deployment_release_meta_f31 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_deployment_release_meta_f31 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_deployment_release_meta_f31 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_deployment_release_meta_f31 TYPE string;
@@ -17,8 +18,9 @@ DEFINE INDEX IF NOT EXISTS idx_f31_tenant_idem ON adv_notebook_deployment_releas
 DEFINE INDEX IF NOT EXISTS idx_f31_tenant_created ON adv_notebook_deployment_release_meta_f31 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_installed_extensions_f32 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_installed_extensions_f32 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_installed_extensions_f32 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_installed_extensions_f32 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_installed_extensions_f32 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_installed_extensions_f32 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_installed_extensions_f32 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_installed_extensions_f32 TYPE string;
@@ -32,8 +34,9 @@ DEFINE INDEX IF NOT EXISTS idx_f32_tenant_idem ON adv_notebook_installed_extensi
 DEFINE INDEX IF NOT EXISTS idx_f32_tenant_created ON adv_notebook_installed_extensions_f32 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_i18n_override_bundles_f33 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_i18n_override_bundles_f33 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_i18n_override_bundles_f33 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_i18n_override_bundles_f33 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_i18n_override_bundles_f33 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_i18n_override_bundles_f33 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_i18n_override_bundles_f33 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_i18n_override_bundles_f33 TYPE string;
@@ -47,8 +50,9 @@ DEFINE INDEX IF NOT EXISTS idx_f33_tenant_idem ON adv_notebook_i18n_override_bun
 DEFINE INDEX IF NOT EXISTS idx_f33_tenant_created ON adv_notebook_i18n_override_bundles_f33 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_mobile_sync_cursors_f34 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_mobile_sync_cursors_f34 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_mobile_sync_cursors_f34 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_mobile_sync_cursors_f34 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_mobile_sync_cursors_f34 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_mobile_sync_cursors_f34 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_mobile_sync_cursors_f34 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_mobile_sync_cursors_f34 TYPE string;
@@ -62,8 +66,9 @@ DEFINE INDEX IF NOT EXISTS idx_f34_tenant_idem ON adv_notebook_mobile_sync_curso
 DEFINE INDEX IF NOT EXISTS idx_f34_tenant_created ON adv_notebook_mobile_sync_cursors_f34 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_autonomous_agent_runs_f35 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_autonomous_agent_runs_f35 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_autonomous_agent_runs_f35 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_autonomous_agent_runs_f35 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_autonomous_agent_runs_f35 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_autonomous_agent_runs_f35 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_autonomous_agent_runs_f35 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_autonomous_agent_runs_f35 TYPE string;

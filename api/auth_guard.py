@@ -24,6 +24,7 @@ import base64
 import hashlib
 import hmac
 import json
+import math
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -41,22 +42,17 @@ VALID_ROLES = frozenset({"viewer", "editor", "admin"})
 ROLE_RANK: dict[str, int] = {"viewer": 1, "editor": 2, "admin": 3}
 NO_STORE_HEADERS: dict[str, str] = {"Cache-Control": "no-store"}
 
-_REVOKED_JTIS: set[str] = set()
 
-
-def revoke_session_jti(jti: str) -> None:
-    """Revoke a signed session token by its `jti` claim."""
-    cleaned = jti.strip()
-    if cleaned:
-        _REVOKED_JTIS.add(cleaned)
-
-
-def is_jti_revoked(jti: Optional[str]) -> bool:
-    return bool(jti and jti in _REVOKED_JTIS)
-
-
-def clear_revoked_jtis() -> None:
-    _REVOKED_JTIS.clear()
+async def revoke_session_jti(jti: str) -> None:
+    """Durably invalidate the token on all replicas, without storing the token."""
+    if not jti.strip():
+        raise ValueError("Missing session identifier")
+    rows = await repo_query(
+        "UPSERT type::thing('prod_revoked_session', $digest) SET revoked_at = time::now() RETURN AFTER",
+        {"digest": hash_api_key(jti)},
+    )
+    if not rows:
+        raise RuntimeError("Session revocation was not persisted")
 
 
 class ProdAuthError(Exception):
@@ -159,7 +155,10 @@ def _b64url_encode(data: bytes) -> str:
 
 def _b64url_decode(segment: str) -> bytes:
     padding = "=" * ((4 - len(segment) % 4) % 4)
-    return base64.urlsafe_b64decode(segment + padding)
+    raw = base64.b64decode(segment + padding, altchars=b"-_", validate=True)
+    if _b64url_encode(raw) != segment:
+        raise ValueError("Noncanonical token encoding")
+    return raw
 
 
 def _is_expired_timestamp(raw_expires: Any) -> bool:
@@ -167,7 +166,7 @@ def _is_expired_timestamp(raw_expires: Any) -> bool:
         return False
     now_ts = time.time()
     if isinstance(raw_expires, (int, float)):
-        return float(raw_expires) <= now_ts
+        return not math.isfinite(raw_expires) or raw_expires <= now_ts
     if isinstance(raw_expires, str) and raw_expires.strip():
         try:
             dt = datetime.fromisoformat(raw_expires.strip().replace("Z", "+00:00"))
@@ -176,7 +175,7 @@ def _is_expired_timestamp(raw_expires: Any) -> bool:
             return dt.timestamp() <= now_ts
         except ValueError:
             return True
-    return False
+    return True
 
 
 def issue_signed_session_token(
@@ -259,17 +258,20 @@ def verify_signed_session_token(
     if not isinstance(payload, dict):
         raise ProdAuthError(401, "UNAUTHENTICATED", "Invalid token claims.")
     exp = payload.get("exp")
-    if not isinstance(exp, (int, float)) or int(exp) < int(time.time()):
+    if type(exp) is not int or exp <= int(time.time()):
         raise ProdAuthError(401, "UNAUTHENTICATED", "Token has expired.")
-    if is_jti_revoked(payload.get("jti")):
-        raise ProdAuthError(401, "UNAUTHENTICATED", "Token has been revoked.")
-    if not payload.get("tid") or not payload.get("sub"):
+    if payload.get("v") != 1 or any(
+        not isinstance(payload.get(key), str) or not payload[key].strip()
+        for key in ("jti", "sub", "tid")
+    ):
         raise ProdAuthError(401, "UNAUTHENTICATED", "Token missing required claims.")
     return payload
 
 
 ApiKeyLookupFn = Callable[[str], Coroutine[Any, Any, Optional[dict[str, Any]]]]
-MembershipLookupFn = Callable[[str, str], Coroutine[Any, Any, Optional[dict[str, Any]]]]
+MembershipLookupFn = Callable[
+    [str, str, Optional[str]], Coroutine[Any, Any, Optional[dict[str, Any]]]
+]
 
 
 async def default_api_key_lookup(lookup_hash: str) -> Optional[dict[str, Any]]:
@@ -288,14 +290,19 @@ async def default_api_key_lookup(lookup_hash: str) -> Optional[dict[str, Any]]:
 
 
 async def default_membership_lookup(
-    tenant_id: str, actor_id: str
+    tenant_id: str, actor_id: str, jti: Optional[str] = None
 ) -> Optional[dict[str, Any]]:
     """Query SurrealDB `prod_tenant_membership` for `(tenant_id, actor_id)`."""
     rows = await repo_query(
-        "SELECT * FROM prod_tenant_membership "
+        "SELECT *, record::exists(type::thing('prod_revoked_session', $digest)) AS session_revoked "
+        "FROM prod_tenant_membership "
         "WHERE tenant_id = $tenant_id AND actor_id = $actor_id "
         "AND active = true LIMIT 1",
-        {"tenant_id": tenant_id, "actor_id": actor_id},
+        {
+            "tenant_id": tenant_id,
+            "actor_id": actor_id,
+            "digest": hash_api_key(jti or ""),
+        },
     )
     if not rows:
         return None
@@ -336,101 +343,96 @@ async def verify_prod_auth(
     auth_header = request.headers.get("Authorization")
     session_cookie = request.cookies.get(SESSION_COOKIE_NAME)
 
-    ctx: Optional[ProdAuthContext] = None
+    record: dict[str, Any]
+    jti = None
+    key_id = None
+    try:
+        if raw_api_key and raw_api_key.strip():
+            lookup_hash = hash_api_key(raw_api_key.strip())
+            key = await api_key_lookup(lookup_hash)
+            if (
+                not key
+                or key.get("revoked") is not False
+                or _is_expired_timestamp(key.get("expires_at"))
+            ):
+                raise ProdAuthError(
+                    401, "UNAUTHENTICATED", "Invalid, expired or revoked API key."
+                )
+            record = key
+            method = "api_key"
+            key_id = str(key.get("id") or lookup_hash[:12])
+            tenant_id = key.get("tenant_id")
+            actor_id = key.get("actor_id")
+            if (
+                not isinstance(tenant_id, str)
+                or not tenant_id.strip()
+                or not isinstance(actor_id, str)
+                or not actor_id.strip()
+            ):
+                raise ProdAuthError(
+                    401, "UNAUTHENTICATED", "Incomplete API key record."
+                )
+        else:
+            if auth_header:
+                scheme, _, token = auth_header.partition(" ")
+                if scheme.lower() != "bearer" or not token.strip():
+                    raise ProdAuthError(
+                        401, "UNAUTHENTICATED", "Invalid authorization header."
+                    )
+                method = "bearer_token"
+            elif session_cookie:
+                if request.method not in {"GET", "HEAD", "OPTIONS"} and (
+                    request.headers.get("origin") != str(request.base_url).rstrip("/")
+                    or request.headers.get("sec-fetch-site", "same-origin")
+                    != "same-origin"
+                ):
+                    raise ProdAuthError(
+                        403, "FORBIDDEN_ORIGIN", "Same-origin session required."
+                    )
+                token = session_cookie
+                method = "session_cookie"
+            else:
+                raise ProdAuthError(
+                    401, "UNAUTHENTICATED", "Missing verified credentials."
+                )
+            record = verify_signed_session_token(
+                token.strip(), signing_secret=signing_secret
+            )
+            tenant_id, actor_id, jti = record["tid"], record["sub"], record["jti"]
 
-    if raw_api_key and raw_api_key.strip():
-        lookup_hash = hash_api_key(raw_api_key.strip())
-        try:
-            record = await api_key_lookup(lookup_hash)
-        except ProdAuthError:
-            raise
-        except Exception as exc:
-            raise ProdAuthError(
-                401, "UNAUTHENTICATED", "API key verification failed."
-            ) from exc
-        if not record or record.get("revoked") is True:
-            raise ProdAuthError(401, "UNAUTHENTICATED", "Invalid or revoked API key.")
-        if _is_expired_timestamp(record.get("expires_at")):
-            raise ProdAuthError(401, "UNAUTHENTICATED", "API key has expired.")
-        tenant_id = str(record.get("tenant_id") or "").strip()
-        actor_id = str(record.get("actor_id") or "").strip()
-        if not tenant_id or not actor_id:
-            raise ProdAuthError(401, "UNAUTHENTICATED", "Incomplete API key record.")
-        roles = _normalize_roles(record.get("roles"))
-        ctx = ProdAuthContext(
-            tenant_id=tenant_id,
-            actor_id=actor_id,
-            roles=roles,
-            auth_method="api_key",
-            key_id=str(record.get("id") or lookup_hash[:12]),
-            e2ee_key_id=record.get("e2ee_key_id"),
-            zed_token=compute_zed_token(tenant_id, actor_id, roles),
-        )
-    elif auth_header and auth_header.strip():
-        parts = auth_header.strip().split(" ", 1)
-        if len(parts) != 2 or parts[0].lower() != "bearer" or not parts[1].strip():
-            raise ProdAuthError(
-                401, "UNAUTHENTICATED", "Invalid Authorization header format."
-            )
-        claims = verify_signed_session_token(
-            parts[1].strip(), signing_secret=signing_secret
-        )
-        tenant_id = str(claims["tid"]).strip()
-        actor_id = str(claims["sub"]).strip()
-        try:
-            membership = await membership_lookup(tenant_id, actor_id)
-        except ProdAuthError:
-            raise
-        except Exception as exc:
-            raise ProdAuthError(
-                401, "UNAUTHENTICATED", "Membership verification failed."
-            ) from exc
-        if not membership or membership.get("active") is False:
-            raise ProdAuthError(
-                403, "FORBIDDEN_ROLE", "No active tenant membership for principal."
-            )
-        db_roles = _normalize_roles(membership.get("roles"))
-        ctx = ProdAuthContext(
-            tenant_id=tenant_id,
-            actor_id=actor_id,
-            roles=db_roles,
-            auth_method="bearer_token",
-            e2ee_key_id=claims.get("e2ee_key_id"),
-            zed_token=compute_zed_token(tenant_id, actor_id, db_roles),
-        )
-    elif session_cookie and session_cookie.strip():
-        claims = verify_signed_session_token(
-            session_cookie.strip(), signing_secret=signing_secret
-        )
-        tenant_id = str(claims["tid"]).strip()
-        actor_id = str(claims["sub"]).strip()
-        try:
-            membership = await membership_lookup(tenant_id, actor_id)
-        except ProdAuthError:
-            raise
-        except Exception as exc:
-            raise ProdAuthError(
-                401, "UNAUTHENTICATED", "Session membership verification failed."
-            ) from exc
-        if not membership or membership.get("active") is False:
-            raise ProdAuthError(
-                403, "FORBIDDEN_ROLE", "No active tenant membership for session."
-            )
-        db_roles = _normalize_roles(membership.get("roles"))
-        ctx = ProdAuthContext(
-            tenant_id=tenant_id,
-            actor_id=actor_id,
-            roles=db_roles,
-            auth_method="session_cookie",
-            e2ee_key_id=claims.get("e2ee_key_id"),
-            zed_token=compute_zed_token(tenant_id, actor_id, db_roles),
-        )
-    else:
+        membership = await membership_lookup(tenant_id, actor_id, jti)
+    except ProdAuthError:
+        raise
+    except Exception as exc:
         raise ProdAuthError(
-            401,
-            "UNAUTHENTICATED",
-            "Missing verified credentials (X-API-Key, Bearer token, or session cookie).",
+            503, "AUTH_UNAVAILABLE", "Identity service unavailable."
+        ) from exc
+    if (
+        not membership
+        or membership.get("active") is not True
+        or membership.get("tenant_id") != tenant_id
+        or membership.get("actor_id") != actor_id
+    ):
+        raise ProdAuthError(
+            403, "FORBIDDEN_ROLE", "No active tenant membership for principal."
         )
+    if jti and membership.get("session_revoked"):
+        raise ProdAuthError(401, "UNAUTHENTICATED", "Token has been revoked.")
+    roles = _normalize_roles(membership.get("roles"))
+    if method == "api_key":
+        # An API key cannot grant more than the intersection of its scope
+        # and the actor's current membership, even after a role change.
+        grants = _normalize_roles(record.get("roles"))
+        roles = tuple(r for r in roles if r in grants)
+    ctx = ProdAuthContext(
+        tenant_id=tenant_id,
+        actor_id=actor_id,
+        roles=roles,
+        auth_method=method,
+        key_id=key_id,
+        e2ee_key_id=record.get("e2ee_key_id"),
+        zed_token=compute_zed_token(tenant_id, actor_id, roles),
+    )
 
     # Cross-check optional tenant header strictly for mismatch (never trust as source of identity)
     declared_tenant = request.headers.get("X-Tenant-Id")

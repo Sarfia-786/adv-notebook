@@ -22,13 +22,13 @@ import os
 from contextlib import asynccontextmanager
 from enum import Enum
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 from loguru import logger
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from api.auth import PasswordAuthMiddleware
-from api.auth_guard import ProdAuthError
+from api.auth_guard import ProdAuthContext, ProdAuthError, require_prod_auth
 from api.cors import (
     LOCALHOST_ORIGIN_REGEX,
     SameHostCORSMiddleware,
@@ -70,6 +70,7 @@ from open_notebook.exceptions import (
     NotFoundError,
     OpenNotebookError,
     RateLimitError,
+    ServiceUnavailableError,
     UnsupportedTypeException,
 )
 from open_notebook.utils.encryption import DEFAULT_ENCRYPTION_KEY, get_secret_from_env
@@ -413,6 +414,19 @@ async def authentication_error_handler(request: Request, exc: AuthenticationErro
     )
 
 
+@app.exception_handler(ServiceUnavailableError)
+async def unavailable_handler(request: Request, exc: Exception):
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "Storage temporarily unavailable."},
+        headers={
+            **_cors_headers(request),
+            "Cache-Control": "no-store",
+            "Retry-After": "15",
+        },
+    )
+
+
 @app.exception_handler(RateLimitError)
 async def rate_limit_error_handler(request: Request, exc: RateLimitError):
     return JSONResponse(
@@ -580,6 +594,7 @@ _OPTIONAL_FEATURE_ROUTERS: tuple[tuple[str, list[str | Enum] | None], ...] = (
     ("final_launch_readiness", ["r41-f80-final-launch-readiness"]),
 )
 
+_mounted_features: list[str] = []
 for _router_mod_name, _router_tags in _OPTIONAL_FEATURE_ROUTERS:
     _fq_name = f"api.routers.{_router_mod_name}"
     try:
@@ -588,10 +603,24 @@ for _router_mod_name, _router_tags in _OPTIONAL_FEATURE_ROUTERS:
         if _exc.name == _fq_name:
             continue
         raise
-    if _router_tags:
-        app.include_router(_mod.router, tags=_router_tags)
-    else:
-        app.include_router(_mod.router)
+    # A router is published only once all its dependencies have loaded.
+    app.include_router(_mod.router, tags=_router_tags or None)
+    _mounted_features.extend(
+        route.path
+        for route in _mod.router.routes
+        if "POST" in getattr(route, "methods", set())
+    )
+
+
+@app.get("/api/v2/adv_notebook/catalog")
+async def studio_catalog(
+    ctx: ProdAuthContext = Depends(require_prod_auth()),
+) -> dict[str, object]:
+    """Expose only mounted Studio routes, never secrets or client-supplied roles."""
+    return {
+        "routes": sorted(set(_mounted_features)),
+        "can_write": ctx.has_any_role(("editor", "admin")),
+    }
 
 
 @app.get("/")

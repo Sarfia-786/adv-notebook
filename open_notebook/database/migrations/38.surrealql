@@ -2,8 +2,9 @@
 -- optimistic locking version, and soft-delete deleted_at.
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_unlimited_corpus_f41 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_unlimited_corpus_f41 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_unlimited_corpus_f41 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_unlimited_corpus_f41 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_unlimited_corpus_f41 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_unlimited_corpus_f41 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_unlimited_corpus_f41 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_unlimited_corpus_f41 TYPE string;
@@ -17,8 +18,9 @@ DEFINE INDEX IF NOT EXISTS idx_f41_tenant_idem ON adv_notebook_unlimited_corpus_
 DEFINE INDEX IF NOT EXISTS idx_f41_tenant_created ON adv_notebook_unlimited_corpus_f41 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_large_file_splitter_f42 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_large_file_splitter_f42 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_large_file_splitter_f42 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_large_file_splitter_f42 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_large_file_splitter_f42 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_large_file_splitter_f42 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_large_file_splitter_f42 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_large_file_splitter_f42 TYPE string;
@@ -32,8 +34,9 @@ DEFINE INDEX IF NOT EXISTS idx_f42_tenant_idem ON adv_notebook_large_file_splitt
 DEFINE INDEX IF NOT EXISTS idx_f42_tenant_created ON adv_notebook_large_file_splitter_f42 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_duckdb_quant_queries_f43 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_duckdb_quant_queries_f43 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_duckdb_quant_queries_f43 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_duckdb_quant_queries_f43 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_duckdb_quant_queries_f43 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_duckdb_quant_queries_f43 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_duckdb_quant_queries_f43 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_duckdb_quant_queries_f43 TYPE string;
@@ -47,8 +50,9 @@ DEFINE INDEX IF NOT EXISTS idx_f43_tenant_idem ON adv_notebook_duckdb_quant_quer
 DEFINE INDEX IF NOT EXISTS idx_f43_tenant_created ON adv_notebook_duckdb_quant_queries_f43 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_meta_workspaces_f44 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_meta_workspaces_f44 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_meta_workspaces_f44 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_meta_workspaces_f44 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_meta_workspaces_f44 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_meta_workspaces_f44 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_meta_workspaces_f44 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_meta_workspaces_f44 TYPE string;
@@ -62,8 +66,9 @@ DEFINE INDEX IF NOT EXISTS idx_f44_tenant_idem ON adv_notebook_meta_workspaces_f
 DEFINE INDEX IF NOT EXISTS idx_f44_tenant_created ON adv_notebook_meta_workspaces_f44 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_bbox_citations_f45 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_bbox_citations_f45 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_bbox_citations_f45 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_bbox_citations_f45 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_bbox_citations_f45 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_bbox_citations_f45 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_bbox_citations_f45 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_bbox_citations_f45 TYPE string;

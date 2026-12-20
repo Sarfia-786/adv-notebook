@@ -46,6 +46,7 @@ dependencies = [
     "numpy>=2.4.1",
     "pycountry>=26.2.16",
     "babel>=2.18.0",
+    "reportlab>=4.4,<5",
 ]
 
 [tool.setuptools]
@@ -61,7 +62,9 @@ build-backend = "setuptools.build_meta"
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.18.1",
     "mypy>=1.11.1",
+    "playwright>=1.56,<2",
     "pre-commit>=4.1.0",
     "pytest>=9.0.3",
     "pytest-asyncio>=1.2.0",

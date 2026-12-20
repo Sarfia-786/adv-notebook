@@ -2,8 +2,9 @@
 -- optimistic locking version, and soft-delete deleted_at.
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_perf_benchmark_runs_f21 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_perf_benchmark_runs_f21 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_perf_benchmark_runs_f21 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_perf_benchmark_runs_f21 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_perf_benchmark_runs_f21 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_perf_benchmark_runs_f21 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_perf_benchmark_runs_f21 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_perf_benchmark_runs_f21 TYPE string;
@@ -17,8 +18,9 @@ DEFINE INDEX IF NOT EXISTS idx_f21_tenant_idem ON adv_notebook_perf_benchmark_ru
 DEFINE INDEX IF NOT EXISTS idx_f21_tenant_created ON adv_notebook_perf_benchmark_runs_f21 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_collab_crdt_snapshots_f22 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_collab_crdt_snapshots_f22 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_collab_crdt_snapshots_f22 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_collab_crdt_snapshots_f22 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_collab_crdt_snapshots_f22 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_collab_crdt_snapshots_f22 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_collab_crdt_snapshots_f22 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_collab_crdt_snapshots_f22 TYPE string;
@@ -32,8 +34,9 @@ DEFINE INDEX IF NOT EXISTS idx_f22_tenant_idem ON adv_notebook_collab_crdt_snaps
 DEFINE INDEX IF NOT EXISTS idx_f22_tenant_created ON adv_notebook_collab_crdt_snapshots_f22 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_report_schedules_f23 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_report_schedules_f23 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_report_schedules_f23 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_report_schedules_f23 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_report_schedules_f23 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_report_schedules_f23 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_report_schedules_f23 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_report_schedules_f23 TYPE string;
@@ -47,8 +50,9 @@ DEFINE INDEX IF NOT EXISTS idx_f23_tenant_idem ON adv_notebook_report_schedules_
 DEFINE INDEX IF NOT EXISTS idx_f23_tenant_created ON adv_notebook_report_schedules_f23 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_document_export_jobs_f24 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_document_export_jobs_f24 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_document_export_jobs_f24 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_document_export_jobs_f24 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_document_export_jobs_f24 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_document_export_jobs_f24 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_document_export_jobs_f24 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_document_export_jobs_f24 TYPE string;
@@ -62,8 +66,9 @@ DEFINE INDEX IF NOT EXISTS idx_f24_tenant_idem ON adv_notebook_document_export_j
 DEFINE INDEX IF NOT EXISTS idx_f24_tenant_created ON adv_notebook_document_export_jobs_f24 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_experiment_assignments_f25 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_experiment_assignments_f25 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_experiment_assignments_f25 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_experiment_assignments_f25 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_experiment_assignments_f25 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_experiment_assignments_f25 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_experiment_assignments_f25 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_experiment_assignments_f25 TYPE string;

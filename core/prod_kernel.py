@@ -6,9 +6,7 @@ Provides:
   optimistic locking (`expected_version` -> `ConflictError`), soft-delete cascade
   (`deleted_at`, preventing resurrection), filtered pagination + total count, and
   idempotent immutable `prod_usage_ledger` writes (DELETE never refunds consumed units).
-- Per-tenant `degraded_tenants: set[str]`, per-tenant `SlidingWindowCircuitBreaker`
-  (5 fails / 30s recovery / 15s live `/healthz` probe), and per-tenant
-  `AdaptiveTokenBucket` rate limiter (429 `RateLimitError`, never retried).
+- SurrealDB-backed rate limits and sliding-window breakers shared across processes.
 - Real cryptography helpers (`sha256_hex`, `hmac_sha256_hex`, `aes_gcm_encrypt`,
   `aes_gcm_decrypt`, `verify_ed25519_signature`).
 - CloudEvents 1.0 structured envelope builder & SSE formatter.
@@ -25,12 +23,15 @@ import base64
 import hashlib
 import hmac
 import json
+import math
 import os
 import random
 import re
 import time
 import uuid
 from collections import deque
+from contextvars import ContextVar
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Mapping, Optional, Sequence
@@ -44,16 +45,16 @@ from open_notebook.database.repository import repo_query
 from open_notebook.exceptions import (
     ConflictError,
     DatabaseOperationError,
-    ExternalServiceError,
     InvalidInputError,
-    NetworkError,
     NotFoundError,
     RateLimitError,
+    ServiceUnavailableError,
 )
 
+_OTEL_TRACE: Any
 try:
     from opentelemetry import trace as _OTEL_TRACE  # type: ignore[import-not-found]
-except Exception:
+except ImportError:
     _OTEL_TRACE = None
 
 SCHEMA_VERSION = "internal.core.v1"
@@ -175,98 +176,83 @@ class CircuitState(str, Enum):
     HALF_OPEN = "half_open"
 
 
-class SlidingWindowCircuitBreaker:
-    """Per-tenant sliding-window circuit breaker (5 fails / 30s / 15s probe)."""
+# Each policy decision uses the database clock and one serializable update.
+# Empty results mean admission without failures or a recovery lease.
+_POLICY_SQL = """
+BEGIN;
+LET $key = type::thing('prod_policy', [$scope, $tenant]);
+LET $now = time::millis(time::now());
+LET $p = (SELECT * FROM ONLY $key);
+LET $elapsed = math::max([0, $now - ($p.last_ms ?? $now)]);
+LET $budget = math::min([$capacity, ($p.tokens ?? $capacity) + $elapsed * $refill / 1000.0f]);
+LET $errors = array::filter(($p.failures ?? []), |$t| $t > time::millis(time::now()) - 30000);
+LET $since = $p.opened_ms ?? 0;
+LET $last = $p.probe_ms ?? 0;
+LET $blocked = $since > 0 AND ($now - $since < $window_ms OR $now - $last < $probe_interval);
+LET $probe = $action = 'probe' AND $now - $last >= $probe_interval;
+LET $recovery = $since > 0 AND !$blocked;
+LET $reset = $action = 'recovered' AND $last = $lease;
+LET $failed = $action = 'failure';
+LET $limited = $budget < $cost;
+LET $debit = IF !$limited AND !$blocked THEN $cost ELSE 0 END;
+LET $next = IF $reset THEN [] ELSE IF $failed THEN array::append($errors, $now) ELSE $errors END;
+LET $trip = $failed AND (array::len($next) >= $threshold OR $since > 0);
+LET $open = IF $trip THEN $now ELSE IF $reset THEN 0 ELSE $since END;
+LET $claim = $probe OR ($action = 'admit' AND $recovery AND !$limited);
+LET $stamp = IF $claim THEN $now ELSE $last END;
+IF $failed OR $reset OR $claim OR $debit > 0 {
+    UPSERT $key SET tokens = <float>($budget - $debit), last_ms = $now, failures = $next, opened_ms = $open, probe_ms = $stamp;
+};
+RETURN IF $open > 0 OR $limited OR $action != 'admit' OR array::len($next) > 0 THEN [{ opened: $open, failures: array::len($next), limited: $limited, claimed: $claim, lease: $stamp }] ELSE [] END;
+COMMIT;
+"""
 
-    def __init__(
-        self,
-        failure_threshold: int = CIRCUIT_FAILURE_THRESHOLD,
-        recovery_timeout_seconds: float = CIRCUIT_RECOVERY_SECONDS,
-        healthz_probe_interval_seconds: float = HEALTHZ_PROBE_INTERVAL_SECONDS,
-    ) -> None:
-        self.failure_threshold = failure_threshold
-        self.recovery_timeout_seconds = recovery_timeout_seconds
-        self.healthz_probe_interval_seconds = healthz_probe_interval_seconds
-        self._state = CircuitState.CLOSED
-        self._failures: deque[float] = deque()
-        self._opened_at: float = 0.0
-        self._last_probe_at: float = 0.0
 
-    @property
-    def state(self) -> CircuitState:
-        if (
-            self._state == CircuitState.OPEN
-            and (time.monotonic() - self._opened_at) >= self.recovery_timeout_seconds
-        ):
-            self._state = CircuitState.HALF_OPEN
-        return self._state
-
-    @property
-    def failure_count(self) -> int:
-        self._prune_window()
-        return len(self._failures)
-
-    def _prune_window(self) -> None:
-        cutoff = time.monotonic() - self.recovery_timeout_seconds
-        while self._failures and self._failures[0] < cutoff:
-            self._failures.popleft()
-
-    def allow_request(self) -> bool:
-        return self.state in (CircuitState.CLOSED, CircuitState.HALF_OPEN)
+@dataclass(frozen=True)
+class CircuitSnapshot:
+    state: CircuitState = CircuitState.CLOSED
+    failure_count: int = 0
+    lease: int = 0
 
     def allow_healthz_probe(self) -> bool:
-        if self.state != CircuitState.OPEN:
-            return True
-        now = time.monotonic()
-        if (now - self._last_probe_at) >= self.healthz_probe_interval_seconds:
-            self._last_probe_at = now
-            return True
-        return False
-
-    def record_success(self) -> None:
-        self._failures.clear()
-        self._state = CircuitState.CLOSED
-        self._opened_at = 0.0
-
-    def record_failure(self) -> None:
-        now = time.monotonic()
-        self._failures.append(now)
-        self._prune_window()
-        if (
-            self._state == CircuitState.HALF_OPEN
-            or len(self._failures) >= self.failure_threshold
-        ):
-            self._state = CircuitState.OPEN
-            self._opened_at = now
-
-    def reset(self) -> None:
-        self._failures.clear()
-        self._state = CircuitState.CLOSED
-        self._opened_at = 0.0
-        self._last_probe_at = 0.0
+        return bool(self.lease)
 
 
 class AdaptiveTokenBucket:
-    """Per-tenant token-bucket rate limiter enforcing 429 on exhaustion."""
+    """Collect a service's synchronous debit for its next async repository call.
+
+    No local balance or permission is cached. Each debit is admitted atomically
+    with the breaker decision, before the caller can read or mutate a record.
+    """
 
     def __init__(self, capacity: float = 120.0, refill_per_sec: float = 60.0) -> None:
+        if (
+            not math.isfinite(capacity)
+            or capacity <= 0
+            or not math.isfinite(refill_per_sec)
+            or refill_per_sec < 0
+        ):
+            raise ValueError("Invalid rate limit")
         self.capacity = capacity
         self.refill_per_sec = refill_per_sec
-        self._buckets: dict[str, tuple[float, float]] = {}
+        self._debit: ContextVar[tuple[str, float] | None] = ContextVar(
+            "pending_debit", default=None
+        )
 
     def consume(self, tenant_id: str, cost: float = 1.0) -> None:
-        now = time.monotonic()
-        tokens, last = self._buckets.get(tenant_id, (self.capacity, now))
-        tokens = min(self.capacity, tokens + max(0.0, now - last) * self.refill_per_sec)
-        if tokens < cost:
-            self._buckets[tenant_id] = (tokens, now)
-            raise RateLimitError(
-                f"Rate limit exceeded for tenant '{tenant_id}'. Retry shortly."
-            )
-        self._buckets[tenant_id] = (tokens - cost, now)
+        if not tenant_id.strip() or not math.isfinite(cost) or cost <= 0:
+            raise InvalidInputError("Invalid tenant or token cost")
+        prior = self._debit.get()
+        self._debit.set(
+            (tenant_id, cost + (prior[1] if prior and prior[0] == tenant_id else 0))
+        )
 
-    def reset(self) -> None:
-        self._buckets.clear()
+    def take(self, tenant_id: str) -> float:
+        pending = self._debit.get()
+        self._debit.set(None)
+        if pending and pending[0] != tenant_id:
+            raise InvalidInputError("Rate-limit tenant mismatch")
+        return pending[1] if pending else 0.0
 
 
 class OtelSpanRingBuffer:
@@ -391,14 +377,7 @@ def _extract_rows(raw: Any) -> list[dict[str, Any]]:
 
 
 class SurrealStateRepository:
-    """Live async SurrealDB repository with per-tenant circuit breaker & immutable usage ledger.
-
-    Every CRUD operation calls `open_notebook.database.repository.repo_query` directly
-    on the feature's `SCHEMAFULL` SurrealDB table. When SurrealDB is unreachable or the
-    per-tenant circuit breaker is open, `[SES-2]` deterministic degraded fallback returns
-    an empty degraded result only when `allow_degraded_fallback=True` is explicitly
-    requested (never a silent volatile primary store).
-    """
+    """Tenant-scoped records with durable admission, idempotency and accounting."""
 
     def __init__(
         self,
@@ -416,45 +395,112 @@ class SurrealStateRepository:
         self.connect_timeout_ms = connect_timeout_ms
         self.sync_timeout_ms = sync_timeout_ms
         self.max_retries = max_retries
-        self.degraded_tenants: set[str] = set()
-        self._breakers: dict[str, SlidingWindowCircuitBreaker] = {}
+        self._snapshot: ContextVar[tuple[str, CircuitSnapshot] | None] = ContextVar(
+            "policy_snapshot", default=None
+        )
         self.rate_limiter = AdaptiveTokenBucket()
         self.otel_buffer = OtelSpanRingBuffer()
 
-    def breaker_for(self, tenant_id: str) -> SlidingWindowCircuitBreaker:
-        if tenant_id not in self._breakers:
-            self._breakers[tenant_id] = SlidingWindowCircuitBreaker()
-        return self._breakers[tenant_id]
+    @property
+    def degraded_tenants(self) -> set[str]:
+        latest = self._snapshot.get()
+        return (
+            {latest[0]} if latest and latest[1].state != CircuitState.CLOSED else set()
+        )
+
+    def breaker_for(self, tenant_id: str) -> CircuitSnapshot:
+        """Last decision for this task, used only for response telemetry."""
+        latest = self._snapshot.get()
+        return latest[1] if latest and latest[0] == tenant_id else CircuitSnapshot()
+
+    async def _query(
+        self, sql: str, params: dict[str, Any], timeout_ms: int
+    ) -> list[dict[str, Any]]:
+        # Only transactions known to have aborted may safely be retried.
+        for attempt in range(self.max_retries + 1):
+            try:
+                raw = await asyncio.wait_for(repo_query(sql, params), timeout_ms / 1000)
+                if not isinstance(raw, list):
+                    raise DatabaseOperationError("Invalid result from shared storage")
+                return _extract_rows(raw)
+            except RuntimeError as exc:
+                if attempt == self.max_retries or not any(
+                    word in str(exc).lower()
+                    for word in ("transaction", "can be retried", "write conflict")
+                ):
+                    raise
+                await asyncio.sleep(random.uniform(0.005, 0.025) * (attempt + 1))
+        raise DatabaseOperationError("Transaction attempts exhausted")
+
+    async def _policy(
+        self, tenant_id: str, action: str, cost: float = 0, lease: int = 0
+    ) -> CircuitSnapshot:
+        if not tenant_id.strip():
+            raise InvalidInputError("A tenant is required")
+        try:
+            rows = await self._query(
+                _POLICY_SQL,
+                {
+                    "scope": self.feature_id,
+                    "tenant": tenant_id,
+                    "action": action,
+                    "cost": cost,
+                    "lease": lease,
+                    "capacity": self.rate_limiter.capacity,
+                    "refill": self.rate_limiter.refill_per_sec,
+                    "window_ms": int(CIRCUIT_RECOVERY_SECONDS * 1000),
+                    "probe_interval": int(HEALTHZ_PROBE_INTERVAL_SECONDS * 1000),
+                    "threshold": CIRCUIT_FAILURE_THRESHOLD,
+                },
+                self.connect_timeout_ms,
+            )
+        except Exception as exc:
+            self._snapshot.set((tenant_id, CircuitSnapshot(CircuitState.OPEN)))
+            raise ServiceUnavailableError("Admission service unavailable") from exc
+        row = rows[0] if rows else {}
+        state = CircuitState.CLOSED
+        if row.get("opened"):
+            state = CircuitState.HALF_OPEN if row.get("claimed") else CircuitState.OPEN
+        snapshot = CircuitSnapshot(
+            state,
+            row.get("failures", 0),
+            row.get("lease", 0) if row.get("claimed") else 0,
+        )
+        self._snapshot.set((tenant_id, snapshot))
+        if action == "admit":
+            if state == CircuitState.OPEN:
+                raise ServiceUnavailableError("Service circuit open")
+            if row.get("limited"):
+                raise RateLimitError("Tenant rate limit exceeded")
+        return snapshot
 
     async def probe_healthz(self, tenant_id: str) -> dict[str, Any]:
-        """Run a real bounded `/healthz` SurrealDB probe respecting the 15s interval."""
-        breaker = self.breaker_for(tenant_id)
-        probed = False
-        probe_latency_ms = 0.0
-        if breaker.allow_healthz_probe():
-            probed = True
-            t0 = time.perf_counter()
+        started = time.perf_counter()
+        snapshot = await self._policy(tenant_id, "probe")
+        probed = bool(snapshot.lease)
+        if probed:
             try:
-                await asyncio.wait_for(
-                    repo_query("RETURN 1", {}),
-                    timeout=self.connect_timeout_ms / 1000.0,
+                await self._query(
+                    f"SELECT id FROM {self.table_name} WHERE tenant_id=$tenant LIMIT 1",
+                    {"tenant": tenant_id},
+                    self.connect_timeout_ms,
                 )
-                probe_latency_ms = round((time.perf_counter() - t0) * 1000.0, 3)
-                breaker.record_success()
-                self.degraded_tenants.discard(tenant_id)
-            except Exception:
-                probe_latency_ms = round((time.perf_counter() - t0) * 1000.0, 3)
-                breaker.record_failure()
-                self.degraded_tenants.add(tenant_id)
+            except Exception as exc:
+                await self._policy(tenant_id, "failure")
+                raise ServiceUnavailableError("Storage probe failed") from exc
+            if snapshot.state == CircuitState.HALF_OPEN:
+                snapshot = await self._policy(
+                    tenant_id, "recovered", lease=snapshot.lease
+                )
         return {
             "tenant_id": tenant_id,
             "feature_id": self.feature_id,
             "table_name": self.table_name,
-            "circuit_state": breaker.state.value,
-            "degraded": tenant_id in self.degraded_tenants,
-            "failure_count": breaker.failure_count,
+            "circuit_state": snapshot.state.value,
+            "degraded": snapshot.state != CircuitState.CLOSED,
+            "failure_count": snapshot.failure_count,
             "probed": probed,
-            "probe_latency_ms": probe_latency_ms,
+            "probe_latency_ms": round((time.perf_counter() - started) * 1000, 3),
             "otel_dropped_spans": self.otel_buffer.dropped_count,
         }
 
@@ -467,58 +513,40 @@ class SurrealStateRepository:
         timeout_ms: Optional[int] = None,
         allow_degraded_fallback: bool = False,
     ) -> list[dict[str, Any]]:
-        breaker = self.breaker_for(tenant_id)
-        if not breaker.allow_request():
-            self.degraded_tenants.add(tenant_id)
-            if allow_degraded_fallback:
-                return []
-            raise ExternalServiceError(
-                f"Circuit breaker OPEN for tenant '{tenant_id}' on {self.table_name}."
+        start = time.perf_counter()
+        try:
+            snapshot = await self._policy(
+                tenant_id, "admit", cost=self.rate_limiter.take(tenant_id)
             )
-        effective_timeout = (timeout_ms or self.sync_timeout_ms) / 1000.0
-        last_exc: Optional[Exception] = None
-        for attempt in range(self.max_retries + 1):
-            t0 = time.perf_counter()
             try:
-                raw = await asyncio.wait_for(
-                    repo_query(sql, params), timeout=effective_timeout
+                rows = await self._query(
+                    sql, params, timeout_ms or self.sync_timeout_ms
                 )
-                breaker.record_success()
-                self.degraded_tenants.discard(tenant_id)
-                self.otel_buffer.emit(
-                    f"surreal.{self.table_name}.query",
-                    {"tenant_id": tenant_id, "feature_id": self.feature_id},
-                    duration_ms=(time.perf_counter() - t0) * 1000.0,
-                )
-                return _extract_rows(raw)
-            except RateLimitError:
-                raise
-            except (
-                asyncio.TimeoutError,
-                TimeoutError,
-                ConnectionError,
-                OSError,
-                DatabaseOperationError,
-                NetworkError,
-                ExternalServiceError,
-            ) as exc:
-                last_exc = exc
-                breaker.record_failure()
-                if attempt < self.max_retries and breaker.allow_request():
-                    await asyncio.sleep(random.uniform(0.005, 0.02) * (attempt + 1))
-                    continue
-                self.degraded_tenants.add(tenant_id)
-                if allow_degraded_fallback:
-                    return []
-                raise ExternalServiceError(
-                    f"SurrealDB unavailable for {self.table_name}: {exc}"
-                ) from exc
-        self.degraded_tenants.add(tenant_id)
-        if allow_degraded_fallback:
-            return []
-        raise ExternalServiceError(
-            f"SurrealDB query exhausted retries: {last_exc}"
-        ) from last_exc
+            except Exception as exc:
+                await self._policy(tenant_id, "failure")
+                raise ServiceUnavailableError("Shared storage unavailable") from exc
+            if snapshot.lease:
+                await self._policy(tenant_id, "recovered", lease=snapshot.lease)
+        except ServiceUnavailableError:
+            if (
+                allow_degraded_fallback
+                and sql.lstrip().upper().startswith("SELECT ")
+                and os.getenv("ALLOW_DEGRADED_FALLBACK", "false").lower() == "true"
+            ):
+                self._snapshot.set((tenant_id, CircuitSnapshot(CircuitState.OPEN)))
+                logger.warning("Degraded read for {}", self.feature_id)
+                return []
+            raise
+        self.otel_buffer.emit(
+            f"surreal.{self.table_name}.query",
+            {"tenant_id": tenant_id, "feature_id": self.feature_id},
+            duration_ms=(time.perf_counter() - start) * 1000,
+        )
+        return rows
+
+    @staticmethod
+    def _record(row: dict[str, Any]) -> PersistedFeatureRecord:
+        return PersistedFeatureRecord.model_validate({**row, "id": row["run_id"]})
 
     async def get_by_idempotency_key(
         self, tenant_id: str, idempotency_key: str
@@ -530,7 +558,7 @@ class SurrealStateRepository:
             "AND deleted_at = NONE LIMIT 1",
             {"tenant_id": tenant_id, "idempotency_key": idempotency_key},
         )
-        return PersistedFeatureRecord(**rows[0]) if rows else None
+        return self._record(rows[0]) if rows else None
 
     async def get_by_id(
         self, tenant_id: str, run_id: str
@@ -538,11 +566,11 @@ class SurrealStateRepository:
         rows = await self._execute_query(
             tenant_id,
             f"SELECT * FROM {self.table_name} "
-            "WHERE id = $run_id AND tenant_id = $tenant_id "
+            "WHERE run_id = $run_id AND tenant_id = $tenant_id "
             "AND deleted_at = NONE LIMIT 1",
             {"run_id": run_id, "tenant_id": tenant_id},
         )
-        return PersistedFeatureRecord(**rows[0]) if rows else None
+        return self._record(rows[0]) if rows else None
 
     async def list_by_tenant(
         self,
@@ -553,6 +581,8 @@ class SurrealStateRepository:
         status: Optional[str] = None,
         allow_degraded_fallback: bool = False,
     ) -> list[PersistedFeatureRecord]:
+        if limit < 1 or limit > 200 or offset < 0:
+            raise InvalidInputError("Invalid page bounds")
         if status:
             rows = await self._execute_query(
                 tenant_id,
@@ -576,7 +606,7 @@ class SurrealStateRepository:
                 {"tenant_id": tenant_id, "limit": limit, "offset": offset},
                 allow_degraded_fallback=allow_degraded_fallback,
             )
-        return [PersistedFeatureRecord(**r) for r in rows]
+        return [self._record(r) for r in rows]
 
     async def count_by_tenant(
         self,
@@ -604,13 +634,38 @@ class SurrealStateRepository:
             return int(rows[0]["total"])
         return 0
 
-    async def create(self, record: PersistedFeatureRecord) -> PersistedFeatureRecord:
-        rows = await self._execute_query(
-            record.tenant_id,
-            f"CREATE {self.table_name} CONTENT $data",
-            {"data": record.model_dump()},
+    async def create(
+        self, record: PersistedFeatureRecord, *, usage_units: int | None = None
+    ) -> PersistedFeatureRecord:
+        """The unique index serializes replays, including concurrent creators."""
+        if (
+            not record.id.strip()
+            or not record.idempotency_key.strip()
+            or record.deleted_at is not None
+        ):
+            raise InvalidInputError("Invalid new record")
+        data = record.model_dump(exclude={"id", "deleted_at"})
+        data["run_id"] = record.id
+        params: dict[str, Any] = {"data": data}
+        sql = f"INSERT IGNORE INTO {self.table_name} $data"
+        if usage_units is not None:
+            params["usage"] = self._entry(
+                record.tenant_id, record.id, usage_units, record.idempotency_key
+            )
+            sql = (
+                "BEGIN; LET $rows = (" + sql + "); "
+                "IF array::len($rows)>0 { CREATE prod_usage_ledger CONTENT $usage; }; "
+                "RETURN $rows; COMMIT;"
+            )
+        rows = await self._execute_query(record.tenant_id, sql, params)
+        if rows:
+            return self._record(rows[0])
+        prior = await self.get_by_idempotency_key(
+            record.tenant_id, record.idempotency_key
         )
-        return PersistedFeatureRecord(**rows[0]) if rows else record
+        if not prior or prior.request_fingerprint != record.request_fingerprint:
+            raise ConflictError("Conflicting or retired idempotency key or run ID")
+        return prior
 
     async def update_with_optimistic_lock(
         self,
@@ -638,7 +693,7 @@ class SurrealStateRepository:
             "status = $status, payload_json = $payload_json, "
             "audit_checksum = $audit_checksum, version = $next_version, "
             "updated_at = $updated_at "
-            "WHERE id = $run_id AND tenant_id = $tenant_id "
+            "WHERE run_id = $run_id AND tenant_id = $tenant_id "
             "AND version = $expected_version AND deleted_at = NONE RETURN AFTER",
             {
                 "run_id": run_id,
@@ -655,7 +710,7 @@ class SurrealStateRepository:
             raise ConflictError(
                 f"Concurrent update conflict on '{run_id}' at version {expected_version}."
             )
-        return PersistedFeatureRecord(**rows[0])
+        return self._record(rows[0])
 
     async def soft_delete_cascade(
         self,
@@ -665,64 +720,72 @@ class SurrealStateRepository:
         child_tables: Sequence[str] = (),
     ) -> bool:
         """Soft-delete target record (and optional child tables); NEVER refunds `prod_usage_ledger`."""
-        deleted_at = utc_now_iso()
+        if any(
+            not _SAFE_TABLE_RE.fullmatch(table) or table.startswith("prod_")
+            for table in child_tables
+        ):
+            raise InvalidInputError("Invalid child table")
+        sql = (
+            f"UPDATE {self.table_name} SET deleted_at=$now, updated_at=$now, version += 1 "
+            "WHERE run_id=$run AND tenant_id=$tenant AND deleted_at=NONE RETURN AFTER"
+        )
+        if child_tables:
+            cascade = " ".join(
+                f"UPDATE {table} SET deleted_at=$now WHERE parent_run_id=$run AND tenant_id=$tenant AND deleted_at=NONE;"
+                for table in child_tables
+            )
+            sql = (
+                "BEGIN; LET $rows=("
+                + sql
+                + "); IF array::len($rows)>0 { "
+                + cascade
+                + " }; RETURN $rows; COMMIT;"
+            )
         rows = await self._execute_query(
-            tenant_id,
-            f"UPDATE {self.table_name} SET deleted_at = $deleted_at, "
-            "updated_at = $deleted_at "
-            "WHERE id = $run_id AND tenant_id = $tenant_id "
-            "AND deleted_at = NONE RETURN AFTER",
-            {"run_id": run_id, "tenant_id": tenant_id, "deleted_at": deleted_at},
+            tenant_id, sql, {"run": run_id, "tenant": tenant_id, "now": utc_now_iso()}
         )
         if not rows:
-            raise NotFoundError(f"Record '{run_id}' not found or already deleted.")
-        for child_table in child_tables:
-            if not _SAFE_TABLE_RE.match(child_table):
-                continue
-            await self._execute_query(
-                tenant_id,
-                f"UPDATE {child_table} SET deleted_at = $deleted_at "
-                "WHERE parent_run_id = $run_id AND tenant_id = $tenant_id "
-                "AND deleted_at = NONE",
-                {"run_id": run_id, "tenant_id": tenant_id, "deleted_at": deleted_at},
-                allow_degraded_fallback=True,
-            )
+            raise NotFoundError("Record not found or already deleted")
         return True
 
-    async def record_immutable_usage(
-        self,
-        *,
-        tenant_id: str,
-        run_id: str,
-        units: int,
-        idempotency_key: str,
+    def _entry(
+        self, tenant_id: str, run_id: str, units: int, idempotency_key: str
     ) -> dict[str, Any]:
-        """Idempotent append-only usage ledger entry (never decremented or refunded on DELETE)."""
-        existing = await self._execute_query(
-            tenant_id,
-            "SELECT * FROM prod_usage_ledger "
-            "WHERE tenant_id = $tenant_id AND feature_id = $feature_id "
-            "AND idempotency_key = $idempotency_key LIMIT 1",
-            {
-                "tenant_id": tenant_id,
-                "feature_id": self.feature_id,
-                "idempotency_key": idempotency_key,
-            },
-            allow_degraded_fallback=True,
-        )
-        if existing:
-            return existing[0]
-        entry = {
+        if (
+            type(units) is not int
+            or units <= 0
+            or not run_id.strip()
+            or not idempotency_key.strip()
+        ):
+            raise InvalidInputError(
+                "A positive quantity and valid usage identifiers are required"
+            )
+        return {
             "tenant_id": tenant_id,
             "feature_id": self.feature_id,
             "run_id": run_id,
-            "units": max(1, int(units)),
+            "units": units,
             "idempotency_key": idempotency_key,
             "recorded_at": utc_now_iso(),
         }
-        await self._execute_query(
-            tenant_id,
-            "CREATE prod_usage_ledger CONTENT $entry",
-            {"entry": entry},
+
+    async def record_immutable_usage(
+        self, *, tenant_id: str, run_id: str, units: int, idempotency_key: str
+    ) -> dict[str, Any]:
+        entry = self._entry(tenant_id, run_id, units, idempotency_key)
+        rows = await self._execute_query(
+            tenant_id, "INSERT IGNORE INTO prod_usage_ledger $entry", {"entry": entry}
         )
-        return entry
+        if not rows:
+            rows = await self._execute_query(
+                tenant_id,
+                "SELECT * FROM prod_usage_ledger WHERE tenant_id=$tenant_id AND feature_id=$feature_id AND idempotency_key=$idempotency_key LIMIT 1",
+                entry,
+            )
+        if not rows:
+            raise ServiceUnavailableError("Usage entry was not persisted")
+        if rows[0]["run_id"] != run_id or rows[0]["units"] != units:
+            raise ConflictError(
+                "Usage key already bound to a different run or quantity"
+            )
+        return rows[0]

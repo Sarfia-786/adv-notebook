@@ -33,6 +33,13 @@ class PasswordAuthMiddleware(BaseHTTPMiddleware):
     async def dispatch(
         self, request: Request, call_next: RequestResponseEndpoint
     ) -> Response:
+        # These routes require their own tenant credential. The notebook
+        # password and the session bearer token share the same HTTP header.
+        if request.url.path.startswith("/api/v2/adv_notebook/"):
+            response = await call_next(request)
+            response.headers["Cache-Control"] = "no-store"
+            return response
+
         # Skip authentication if no password is set
         if not self.password:
             return await call_next(request)

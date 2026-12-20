@@ -1,6 +1,18 @@
 import type { TranslationShape } from '../en-US';
 
 export const ruRU = {
+  studio: {
+    title: "Prod Studio",
+    credential: "Ключ API или токен Bearer",
+    hint: "Оставьте поле пустым для текущего сеанса. Данные хранятся на этой вкладке до отключения.",
+    connect: "Подключить",
+    disconnect: "Отключить",
+    empty: "Модули ещё не установлены.",
+    denied: "Доступ запрещён. Проверьте учётные данные и членство в рабочей области.",
+    error: "Studio недоступна. Попробуйте снова.",
+    feature: "Модуль",
+    readOnly: "Только чтение",
+  },
   common: {
     search: "Поиск...",
     create: "Создать",

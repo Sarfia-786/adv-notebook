@@ -2,8 +2,9 @@
 -- optimistic locking version, and soft-delete deleted_at.
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_multilingual_dubs_f51 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_multilingual_dubs_f51 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_multilingual_dubs_f51 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_multilingual_dubs_f51 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_multilingual_dubs_f51 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_multilingual_dubs_f51 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_multilingual_dubs_f51 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_multilingual_dubs_f51 TYPE string;
@@ -17,8 +18,9 @@ DEFINE INDEX IF NOT EXISTS idx_f51_tenant_idem ON adv_notebook_multilingual_dubs
 DEFINE INDEX IF NOT EXISTS idx_f51_tenant_created ON adv_notebook_multilingual_dubs_f51 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_slide_briefing_decks_f52 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_slide_briefing_decks_f52 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_slide_briefing_decks_f52 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_slide_briefing_decks_f52 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_slide_briefing_decks_f52 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_slide_briefing_decks_f52 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_slide_briefing_decks_f52 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_slide_briefing_decks_f52 TYPE string;
@@ -32,8 +34,9 @@ DEFINE INDEX IF NOT EXISTS idx_f52_tenant_idem ON adv_notebook_slide_briefing_de
 DEFINE INDEX IF NOT EXISTS idx_f52_tenant_created ON adv_notebook_slide_briefing_decks_f52 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_podcast_rss_feeds_f53 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_podcast_rss_feeds_f53 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_podcast_rss_feeds_f53 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_podcast_rss_feeds_f53 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_podcast_rss_feeds_f53 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_podcast_rss_feeds_f53 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_podcast_rss_feeds_f53 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_podcast_rss_feeds_f53 TYPE string;
@@ -47,8 +50,9 @@ DEFINE INDEX IF NOT EXISTS idx_f53_tenant_idem ON adv_notebook_podcast_rss_feeds
 DEFINE INDEX IF NOT EXISTS idx_f53_tenant_created ON adv_notebook_podcast_rss_feeds_f53 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_live_connectors_f54 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_live_connectors_f54 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_live_connectors_f54 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_live_connectors_f54 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_live_connectors_f54 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_live_connectors_f54 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_live_connectors_f54 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_live_connectors_f54 TYPE string;
@@ -62,8 +66,9 @@ DEFINE INDEX IF NOT EXISTS idx_f54_tenant_idem ON adv_notebook_live_connectors_f
 DEFINE INDEX IF NOT EXISTS idx_f54_tenant_created ON adv_notebook_live_connectors_f54 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_meeting_ticket_ingest_f55 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_meeting_ticket_ingest_f55 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_meeting_ticket_ingest_f55 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_meeting_ticket_ingest_f55 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_meeting_ticket_ingest_f55 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_meeting_ticket_ingest_f55 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_meeting_ticket_ingest_f55 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_meeting_ticket_ingest_f55 TYPE string;

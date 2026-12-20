@@ -13,7 +13,7 @@ export type Batch15EngineId =
   | 'R41-F74'
   | 'R41-F75'
 
-const BATCH15_ENGINES: readonly EngineConfig<Batch15EngineId>[] = [
+export const BATCH15_ENGINES: readonly EngineConfig<Batch15EngineId>[] = [
   {
     id: 'R41-F71',
     shortLabel: 'R41-F71 Unified Storage',
@@ -23,32 +23,11 @@ const BATCH15_ENGINES: readonly EngineConfig<Batch15EngineId>[] = [
     route:
       '/api/v2/adv_notebook/surrealdb-to-postgres-pgvector-unified-storage-option',
     defaultPayload: {
-      migration_plan_name: 'Q4 Unified Postgres/pgvector Cutover',
-      source_backend: 'surrealdb_v2',
-      target_backend: 'postgres_pgvector',
-      pgvector_index_type: 'hnsw',
-      embedding_dimension: 1536,
-      dual_write_enabled: true,
-      verify_row_and_vector_parity: true,
-      collections: [
-        {
-          collection_name: 'research_chunks',
-          target_table: 'adv_notebook_chunks',
-          estimated_rows: 245000,
-          distance_metric: 'cosine',
-        },
-        {
-          collection_name: 'citation_edges',
-          target_table: 'adv_notebook_citation_edges',
-          estimated_rows: 612000,
-          distance_metric: 'none',
-        },
-      ],
-      rollback_snapshot_retention_days: 14,
+      table_name: 'source_embedding'
     },
     defaultUpdatePatch: {
       expected_version: 1,
-      status_override: 'completed',
+      status_override: 'completed'
     },
   },
   {
@@ -60,37 +39,23 @@ const BATCH15_ENGINES: readonly EngineConfig<Batch15EngineId>[] = [
     route:
       '/api/v2/adv_notebook/immutable-research-provenance-audit-ledger',
     defaultPayload: {
-      ledger_name: 'Enterprise Compliance Provenance Ledger',
-      notebook_id: 'nb-q4-ai-governance',
-      hash_algorithm: 'sha256',
-      enable_merkle_anchoring: true,
-      retention_policy_days: 2555,
+      brief_id: 'literature',
       entries: [
         {
-          event_id: 'prov-001',
-          event_type: 'source_ingested',
-          actor: 'ingestor-svc@strataiq.internal',
-          artifact_ref: 'doc://eu-ai-act-policy-v1.3',
-          artifact_sha256:
-            '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824',
-          previous_hash: '00000000000000000000000000000000',
-        },
-        {
-          event_id: 'prov-002',
-          event_type: 'synthesis_signed_off',
-          actor: 'reviewer-priya@example.com',
-          artifact_ref: 'brief://q4-ai-governance-v4',
-          artifact_sha256:
-            '486ea46224d1bb4fb680f34f7c9ad96a8f24ec88be73ea8e5a6c65260e9cb8a7',
-          previous_hash:
-            '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824',
-        },
-      ],
-      verify_chain_on_write: true,
+          entry_id: 'first',
+          prev_hash: '0000000000000000000000000000000000000000000000000000000000000000',
+          source_hashes: [
+            '92e8774ad18ad669652442f11e9fc8b3d2d1565ae6ef34dffbac14125108bf90'
+          ],
+          model_id: 'ollama',
+          prompt_sha256: '92e8774ad18ad669652442f11e9fc8b3d2d1565ae6ef34dffbac14125108bf90',
+          output_sha256: '92e8774ad18ad669652442f11e9fc8b3d2d1565ae6ef34dffbac14125108bf90'
+        }
+      ]
     },
     defaultUpdatePatch: {
       expected_version: 1,
-      status_override: 'completed',
+      status_override: 'completed'
     },
   },
   {
@@ -102,34 +67,11 @@ const BATCH15_ENGINES: readonly EngineConfig<Batch15EngineId>[] = [
     route:
       '/api/v2/adv_notebook/production-research-notebook-mcp-server-for-agents',
     defaultPayload: {
-      server_name: 'adv-notebook-prod-mcp',
-      protocol_version: '2025-06-18',
-      transport: 'streamable_http',
-      auth_mode: 'oauth2_scoped_jwt',
-      rate_limit_rpm: 120,
-      exposed_tools: [
-        {
-          tool_name: 'notebook.search_chunks',
-          read_only: true,
-          required_scope: 'notebook:read',
-        },
-        {
-          tool_name: 'notebook.get_citation_bundle',
-          read_only: true,
-          required_scope: 'notebook:citations',
-        },
-        {
-          tool_name: 'notebook.append_agent_finding',
-          read_only: false,
-          required_scope: 'notebook:write',
-        },
-      ],
-      allowed_notebooks: ['nb-q4-ai-governance', 'nb-q4-ma-diligence'],
-      emit_audit_events: true,
+      server_name: 'Research tools'
     },
     defaultUpdatePatch: {
       expected_version: 1,
-      status_override: 'completed',
+      status_override: 'completed'
     },
   },
   {
@@ -141,31 +83,12 @@ const BATCH15_ENGINES: readonly EngineConfig<Batch15EngineId>[] = [
     route:
       '/api/v2/adv_notebook/scheduled-autonomous-research-briefings-via-r03',
     defaultPayload: {
-      schedule_name: 'Weekly Executive AI & Regulatory Briefing',
-      notebook_id: 'nb-q4-ai-governance',
-      scheduler_backend: 'r03_workflow_scheduler',
-      cron_expression: '0 8 * * MON',
-      timezone: 'UTC',
-      require_fresh_sources_hours: 168,
-      include_delta_since_last_run: true,
-      citation_verification_gate: 'strict',
-      delivery_targets: [
-        {
-          channel: 'email_digest',
-          destination: 'exec-briefings@example.com',
-          format: 'markdown_summary_with_citations',
-        },
-        {
-          channel: 'r08_enterprise_chat',
-          destination: '#weekly-research-briefings',
-          format: 'card_with_source_links',
-        },
-      ],
-      max_runtime_seconds: 300,
+      title: 'Weekly review',
+      cron_expr: '0 9 * * 1'
     },
     defaultUpdatePatch: {
       expected_version: 1,
-      status_override: 'completed',
+      status_override: 'completed'
     },
   },
   {
@@ -177,40 +100,23 @@ const BATCH15_ENGINES: readonly EngineConfig<Batch15EngineId>[] = [
     route:
       '/api/v2/adv_notebook/r16-synthesis-prompt-chunking-citation-mode-evals',
     defaultPayload: {
-      eval_suite_name: 'Q4 R16 Synthesis & Citation Matrix',
-      evaluator_engine: 'r16_eval_harness',
-      dataset_ref: 'eval://adv-notebook-golden-qa-v3',
-      sample_count: 150,
-      variants: [
-        {
-          variant_id: 'var-semantic-inline',
-          prompt_version: 'synth-v4.2',
-          chunking_strategy: 'semantic_512_overlap_64',
-          citation_mode: 'inline_numbered_strict',
-        },
-        {
-          variant_id: 'var-hierarchical-footnote',
-          prompt_version: 'synth-v4.3-rc1',
-          chunking_strategy: 'hierarchical_parent_child',
-          citation_mode: 'claim_anchored_footnote',
-        },
-      ],
-      metrics: [
-        'citation_precision',
-        'citation_recall',
-        'groundedness_score',
-        'p95_latency_ms',
-        'cost_per_1k_queries_usd',
-      ],
-      regression_thresholds: {
-        min_citation_precision: 0.92,
-        min_groundedness_score: 0.9,
-        max_p95_latency_ms: 4200,
+      title: 'Citation comparison',
+      baseline: {
+        variant_id: 'base',
+        citation_precision: 0.82,
+        hallucination_rate: 0.05,
+        latency_ms: 520
       },
+      candidate: {
+        variant_id: 'new',
+        citation_precision: 0.9,
+        hallucination_rate: 0.03,
+        latency_ms: 450
+      }
     },
     defaultUpdatePatch: {
       expected_version: 1,
-      status_override: 'completed',
+      status_override: 'completed'
     },
   },
 ] as const

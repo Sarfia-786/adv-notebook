@@ -13,7 +13,7 @@ export type Batch6EngineId =
   | 'R41-F29'
   | 'R41-F30'
 
-const BATCH6_ENGINES: readonly EngineConfig<Batch6EngineId>[] = [
+export const BATCH6_ENGINES: readonly EngineConfig<Batch6EngineId>[] = [
   {
     id: 'R41-F26',
     shortLabel: 'R41-F26 Email Edge Pipe',

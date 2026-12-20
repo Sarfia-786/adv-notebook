@@ -2,8 +2,9 @@
 -- optimistic locking version, and soft-delete deleted_at.
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_core_f06_state_f06 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_core_f06_state_f06 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_core_f06_state_f06 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_core_f06_state_f06 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_core_f06_state_f06 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_core_f06_state_f06 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_core_f06_state_f06 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_core_f06_state_f06 TYPE string;
@@ -17,8 +18,9 @@ DEFINE INDEX IF NOT EXISTS idx_f06_tenant_idem ON adv_notebook_core_f06_state_f0
 DEFINE INDEX IF NOT EXISTS idx_f06_tenant_created ON adv_notebook_core_f06_state_f06 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_core_f07_state_f07 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_core_f07_state_f07 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_core_f07_state_f07 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_core_f07_state_f07 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_core_f07_state_f07 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_core_f07_state_f07 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_core_f07_state_f07 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_core_f07_state_f07 TYPE string;
@@ -32,8 +34,9 @@ DEFINE INDEX IF NOT EXISTS idx_f07_tenant_idem ON adv_notebook_core_f07_state_f0
 DEFINE INDEX IF NOT EXISTS idx_f07_tenant_created ON adv_notebook_core_f07_state_f07 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_core_f08_state_f08 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_core_f08_state_f08 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_core_f08_state_f08 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_core_f08_state_f08 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_core_f08_state_f08 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_core_f08_state_f08 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_core_f08_state_f08 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_core_f08_state_f08 TYPE string;
@@ -47,8 +50,9 @@ DEFINE INDEX IF NOT EXISTS idx_f08_tenant_idem ON adv_notebook_core_f08_state_f0
 DEFINE INDEX IF NOT EXISTS idx_f08_tenant_created ON adv_notebook_core_f08_state_f08 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_reliability_incidents_f09 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_reliability_incidents_f09 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_reliability_incidents_f09 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_reliability_incidents_f09 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_reliability_incidents_f09 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_reliability_incidents_f09 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_reliability_incidents_f09 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_reliability_incidents_f09 TYPE string;
@@ -62,8 +66,9 @@ DEFINE INDEX IF NOT EXISTS idx_f09_tenant_idem ON adv_notebook_reliability_incid
 DEFINE INDEX IF NOT EXISTS idx_f09_tenant_created ON adv_notebook_reliability_incidents_f09 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_ai_routing_traces_f10 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_ai_routing_traces_f10 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_ai_routing_traces_f10 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_ai_routing_traces_f10 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_ai_routing_traces_f10 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_ai_routing_traces_f10 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_ai_routing_traces_f10 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_ai_routing_traces_f10 TYPE string;

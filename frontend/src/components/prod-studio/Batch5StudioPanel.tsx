@@ -13,7 +13,7 @@ export type Batch5EngineId =
   | 'R41-F24'
   | 'R41-F25'
 
-const BATCH5_ENGINES: readonly EngineConfig<Batch5EngineId>[] = [
+export const BATCH5_ENGINES: readonly EngineConfig<Batch5EngineId>[] = [
   {
     id: 'R41-F21',
     shortLabel: 'R41-F21 Edge Caching',

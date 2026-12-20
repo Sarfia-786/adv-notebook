@@ -13,7 +13,7 @@ export type Batch13EngineId =
   | 'R41-F64'
   | 'R41-F65'
 
-const BATCH13_ENGINES: readonly EngineConfig<Batch13EngineId>[] = [
+export const BATCH13_ENGINES: readonly EngineConfig<Batch13EngineId>[] = [
   {
     id: 'R41-F61',
     shortLabel: 'R41-F61 Publication Export',
@@ -23,42 +23,12 @@ const BATCH13_ENGINES: readonly EngineConfig<Batch13EngineId>[] = [
     route:
       '/api/v2/adv_notebook/publication-grade-r01-pdf-latex-bibtex-ris-export',
     defaultPayload: {
-      export_title: '2026 Enterprise Hybrid Retrieval Study',
-      template_profile: 'r01_academic_print',
-      output_formats: ['pdf', 'latex', 'bibtex', 'ris'],
-      citation_style: 'apa7',
-      include_appendix_tables: true,
-      include_provenance_footnotes: true,
-      sections: [
-        {
-          section_id: 'sec-abstract',
-          heading: 'Abstract',
-          body: 'We evaluate hybrid graph-vector retrieval with quantized cross-encoder reranking across 10M enterprise documents.',
-          citation_keys: ['chen2026hybrid', 'strataiq2026bench'],
-        },
-      ],
-      references: [
-        {
-          citation_key: 'chen2026hybrid',
-          title: 'Hybrid Graph-Vector Retrieval at 10M Scale',
-          authors: ['Chen, M.', 'Patel, R.'],
-          year: 2026,
-          venue: 'arXiv:2612.00142',
-          doi: '10.48550/arXiv.2612.00142',
-        },
-        {
-          citation_key: 'strataiq2026bench',
-          title: 'Production Reranking Cost Controls',
-          authors: ['StrataIQ Research'],
-          year: 2026,
-          venue: 'StrataIQ Technical Report',
-          doi: '10.5555/strataiq.2026.019',
-        },
-      ],
+      title: 'Literature review',
+      body_markdown: '## Methods\nCompare replication across studies.'
     },
     defaultUpdatePatch: {
       expected_version: 1,
-      status_override: 'completed',
+      status_override: 'completed'
     },
   },
   {
@@ -70,33 +40,18 @@ const BATCH13_ENGINES: readonly EngineConfig<Batch13EngineId>[] = [
     route:
       '/api/v2/adv_notebook/executive-briefing-memo-redlined-policy-brief-builder',
     defaultPayload: {
-      memo_title: 'EU AI Act Vendor Concentration Policy Brief',
-      document_mode: 'redlined_policy_brief',
-      audience: 'Executive Risk Committee',
-      base_version: 'v1.2',
-      target_version: 'v1.3',
-      require_clause_citations: true,
-      redlines: [
-        {
-          clause_id: 'clause-4-2',
-          section: 'Section 4.2: Third-Party Model Auditing',
-          original_text:
-            'Critical AI vendors shall submit annual compliance attestations.',
-          proposed_text:
-            'Critical AI vendors shall submit semi-annual compliance attestations aligned with EU AI Act Annex VIII documentation requirements.',
-          rationale:
-            'Reflects Q4 FY2026 audit findings and updated vendor concentration disclosure in Item 1A.',
-          change_type: 'modify',
-          source_citations: [{ source_id: 'sec-10k-acme-2026', page: 29 }],
-        },
+      title: 'Evidence review',
+      executive_summary: 'Replication evidence differs across sites.',
+      key_recommendations: [
+        'Review methods'
       ],
-      decision_requests: [
-        'Approve updated semi-annual vendor audit cadence effective Q1 2027.',
-      ],
+      source_ids: [
+        'review'
+      ]
     },
     defaultUpdatePatch: {
       expected_version: 1,
-      status_override: 'completed',
+      status_override: 'completed'
     },
   },
   {
@@ -108,36 +63,11 @@ const BATCH13_ENGINES: readonly EngineConfig<Batch13EngineId>[] = [
     route:
       '/api/v2/adv_notebook/r11-multiplayer-crdt-research-notebook-note-pins',
     defaultPayload: {
-      notebook_id: 'nb-q4-rag-review',
-      crdt_engine: 'r11_yjs_compatible',
-      room_title: 'Q4 Retrieval Evaluation Working Doc',
-      state_vector_clock: { 'peer-alice': 14, 'peer-rohan': 9 },
-      participants: [
-        { user_id: 'peer-alice', display_name: 'Alice Kim', role: 'editor' },
-        { user_id: 'peer-rohan', display_name: 'Rohan Mehta', role: 'reviewer' },
-      ],
-      note_pins: [
-        {
-          pin_id: 'pin-001',
-          anchor_block_id: 'blk-latency-table',
-          author_id: 'peer-alice',
-          content: 'Verify p95 recall drop against latest HNSW efSearch=128 run.',
-          status: 'open',
-          source_citations: [{ source_id: 'arxiv-2612-00142', page: 4 }],
-        },
-        {
-          pin_id: 'pin-002',
-          anchor_block_id: 'blk-cost-summary',
-          author_id: 'peer-rohan',
-          content: 'Quantized reranker cost savings confirmed for staging cluster.',
-          status: 'resolved',
-          source_citations: [{ source_id: 'eng-rerank-blog', page: 2 }],
-        },
-      ],
+      title: 'Discussion notes'
     },
     defaultUpdatePatch: {
       expected_version: 1,
-      status_override: 'completed',
+      status_override: 'completed'
     },
   },
   {
@@ -149,44 +79,19 @@ const BATCH13_ENGINES: readonly EngineConfig<Batch13EngineId>[] = [
     route:
       '/api/v2/adv_notebook/granular-r22-rebac-source-level-notebook-permissions',
     defaultPayload: {
-      notebook_id: 'nb-q4-ma-diligence',
-      policy_engine: 'r22_rebac',
-      default_access: 'deny',
-      audit_logging_enabled: true,
-      grants: [
+      notebook_id: 'literature',
+      policy_name: 'Review sources',
+      chunks: [
         {
-          grant_id: 'gr-001',
-          subject: 'team:deal-analysts',
-          relation: 'viewer',
-          resource: 'source:sec-10k-acme-2026',
-          can_export: false,
-          can_cite_in_external_brief: false,
-        },
-        {
-          grant_id: 'gr-002',
-          subject: 'user:legal-counsel@example.com',
-          relation: 'owner',
-          resource: 'source:rfp-vendor-a',
-          can_export: true,
-          can_cite_in_external_brief: true,
-        },
-      ],
-      access_checks: [
-        {
-          subject: 'team:deal-analysts',
-          action: 'read',
-          resource: 'source:sec-10k-acme-2026',
-        },
-        {
-          subject: 'team:deal-analysts',
-          action: 'export',
-          resource: 'source:sec-10k-acme-2026',
-        },
-      ],
+          source_id: 'overview',
+          chunk_id: 'summary',
+          text: 'Study methods'
+        }
+      ]
     },
     defaultUpdatePatch: {
       expected_version: 1,
-      status_override: 'completed',
+      status_override: 'completed'
     },
   },
   {
@@ -198,39 +103,11 @@ const BATCH13_ENGINES: readonly EngineConfig<Batch13EngineId>[] = [
     route:
       '/api/v2/adv_notebook/client-facing-branded-read-only-research-microsites',
     defaultPayload: {
-      microsite_title: '2026 Enterprise AI Governance Briefing',
-      slug: 'enterprise-ai-governance-2026',
-      read_only: true,
-      brand_theme: {
-        organization_name: 'StrataIQ Advisory',
-        primary_color_hex: '#0F172A',
-        accent_color_hex: '#2563EB',
-        logo_url: 'https://assets.example.com/strataiq-logo.svg',
-      },
-      access_policy: {
-        visibility: 'token_gated',
-        watermark_viewer_email: true,
-        allow_pdf_download: true,
-        expires_in_days: 30,
-      },
-      published_modules: [
-        {
-          module_id: 'mod-exec-memo',
-          title: 'Executive Briefing Memo',
-          source_notebook_id: 'nb-q4-rag-review',
-          include_citation_drawer: true,
-        },
-        {
-          module_id: 'mod-dd-table',
-          title: 'Vendor Compliance Matrix',
-          source_notebook_id: 'nb-q4-ma-diligence',
-          include_citation_drawer: true,
-        },
-      ],
+      title: 'Client briefing'
     },
     defaultUpdatePatch: {
       expected_version: 1,
-      status_override: 'completed',
+      status_override: 'completed'
     },
   },
 ] as const

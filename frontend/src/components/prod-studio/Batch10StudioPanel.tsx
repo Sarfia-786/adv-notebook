@@ -13,7 +13,7 @@ export type Batch10EngineId =
   | 'R41-F49'
   | 'R41-F50'
 
-const BATCH10_ENGINES: readonly EngineConfig<Batch10EngineId>[] = [
+export const BATCH10_ENGINES: readonly EngineConfig<Batch10EngineId>[] = [
   {
     id: 'R41-F46',
     shortLabel: 'R41-F46 Media Timestamps',

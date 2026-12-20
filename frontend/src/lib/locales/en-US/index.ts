@@ -1,4 +1,16 @@
 export const enUS = {
+  studio: {
+    title: "Prod Studio",
+    credential: "API key or Bearer token",
+    hint: "Leave blank to use the current session. Credentials stay in this tab until you disconnect.",
+    connect: "Connect",
+    disconnect: "Disconnect",
+    empty: "No feature engines are installed yet.",
+    denied: "Access denied. Check your credentials and workspace membership.",
+    error: "Studio is unavailable. Try again.",
+    feature: "Feature",
+    readOnly: "Read only",
+  },
   common: {
     search: "Search...",
     create: "New",

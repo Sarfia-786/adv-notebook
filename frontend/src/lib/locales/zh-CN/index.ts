@@ -1,6 +1,18 @@
 import type { TranslationShape } from '../en-US';
 
 export const zhCN = {
+  studio: {
+    title: "Prod Studio",
+    credential: "API 密钥或 Bearer 令牌",
+    hint: "留空以使用当前会话。凭据仅保留在此标签页中，直至断开连接。",
+    connect: "连接",
+    disconnect: "断开连接",
+    empty: "尚未安装功能模块。",
+    denied: "访问被拒绝。请检查凭据和工作区成员资格。",
+    error: "Studio 暂不可用，请重试。",
+    feature: "功能",
+    readOnly: "只读",
+  },
   common: {
     search: "搜索...",
     create: "新建",

@@ -1,3 +1,5 @@
+REMOVE TABLE IF EXISTS prod_policy;
+REMOVE TABLE IF EXISTS prod_revoked_session;
 -- Rollback Migration 29
 REMOVE TABLE prod_usage_ledger;
 REMOVE TABLE prod_tenant_membership;

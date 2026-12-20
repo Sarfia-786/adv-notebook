@@ -1,6 +1,18 @@
 import type { TranslationShape } from '../en-US';
 
 export const frFR = {
+  studio: {
+    title: "Prod Studio",
+    credential: "Clé API ou jeton Bearer",
+    hint: "Laissez vide pour utiliser la session actuelle. Les identifiants restent dans cet onglet jusqu’à la déconnexion.",
+    connect: "Connexion",
+    disconnect: "Déconnexion",
+    empty: "Aucun module installé.",
+    denied: "Accès refusé. Vérifiez vos identifiants et votre espace de travail.",
+    error: "Studio indisponible. Réessayez.",
+    feature: "Module",
+    readOnly: "Lecture seule",
+  },
   common: {
     search: "Recherche...",
     create: "Créer",

@@ -13,7 +13,7 @@ export type Batch3EngineId =
   | 'R41-F14'
   | 'R41-F15'
 
-const BATCH3_ENGINES: readonly EngineConfig<Batch3EngineId>[] = [
+export const BATCH3_ENGINES: readonly EngineConfig<Batch3EngineId>[] = [
   {
     id: 'R41-F11',
     shortLabel: 'R41-F11 Telemetry & Metering',
@@ -22,23 +22,17 @@ const BATCH3_ENGINES: readonly EngineConfig<Batch3EngineId>[] = [
       'Structured OpenTelemetry span emission, error classification, and per-tenant token and query usage metering.',
     route: '/api/v2/adv_notebook/r07-telemetry-error-usage-metering-hook',
     defaultPayload: {
-      title: 'OpenTelemetry & Token Metering Capture',
-      service_name: 'adv_notebook_api',
-      meter_namespace: 'r07.usage.metering',
-      capture_spans: true,
-      capture_errors: true,
-      usage_dimensions: [
-        'prompt_tokens',
-        'completion_tokens',
-        'vector_queries',
-        'storage_bytes',
-      ],
-      export_interval_seconds: 15,
-      sample_rate: 1.0,
+      window_name: 'Ingestion',
+      spans: [
+        {
+          span_id: 'source-read',
+          operation: 'ingest',
+          duration_ms: 420
+        }
+      ]
     },
     defaultUpdatePatch: {
-      status: 'completed',
-      metadata: { reviewed_by_ui: true },
+      status_override: 'sealed'
     },
   },
   {
@@ -49,21 +43,14 @@ const BATCH3_ENGINES: readonly EngineConfig<Batch3EngineId>[] = [
       'Strongly-typed Model Context Protocol (MCP) server registry with strict JSON Schema validation and contract enforcement.',
     route: '/api/v2/adv_notebook/typed-mcp-server-tool-schema-contract',
     defaultPayload: {
-      title: 'AdvNotebook MCP Tool Schema Contract Verification',
-      server_name: 'adv-notebook-mcp',
-      protocol_version: '2025-03-26',
-      transport: 'streamable_http',
-      strict_json_schema: true,
-      exposed_tools: [
-        'notebook.search_hybrid',
-        'notebook.create_note',
-        'notebook.list_citations',
-      ],
-      max_payload_bytes: 262144,
+      tool_name: 'notebook_search',
+      required_capability: 'notes:read',
+      granted_capabilities: [
+        'notes:read'
+      ]
     },
     defaultUpdatePatch: {
-      status: 'completed',
-      metadata: { reviewed_by_ui: true },
+      approval_decision: 'rejected'
     },
   },
   {
@@ -74,24 +61,16 @@ const BATCH3_ENGINES: readonly EngineConfig<Batch3EngineId>[] = [
       'CloudEvents 1.0 event ingestion and durable workflow orchestration bridge with retry policies and dead-letter routing.',
     route: '/api/v2/adv_notebook/r03-cloudevents-durable-workflow-bridge',
     defaultPayload: {
-      title: 'Durable Workflow CloudEvents 1.0 Dispatch',
-      workflow_name: 'adv_notebook_synthesis_pipeline',
-      cloudevents_specversion: '1.0',
-      event_source: '/adv_notebook/r03/bridge',
-      event_types: [
-        'com.advnotebook.run.created',
-        'com.advnotebook.run.completed',
-      ],
-      retry_policy: {
-        max_attempts: 5,
-        initial_backoff_ms: 500,
-        max_backoff_ms: 30000,
-      },
-      dead_letter_topic: 'adv_notebook.workflow.dlq',
+      workflow_id: 'ingestion',
+      events: [
+        {
+          event_type: 'notebook.source.added',
+          source: 'urn:adv:notebook'
+        }
+      ]
     },
     defaultUpdatePatch: {
-      status: 'completed',
-      metadata: { reviewed_by_ui: true },
+      status_override: 'dispatched'
     },
   },
   {
@@ -102,18 +81,16 @@ const BATCH3_ENGINES: readonly EngineConfig<Batch3EngineId>[] = [
       'Reciprocal rank fusion (RRF) adapter combining BM25 lexical matching with dense vector retrieval and optional reranking.',
     route: '/api/v2/adv_notebook/r24-hybrid-lexical-vector-search-adapter',
     defaultPayload: {
-      title: 'BM25 + Dense Vector RRF Hybrid Query',
-      notebook_id: 'nb_core_research',
-      query: 'optimistic locking and CRDT convergence invariants',
-      lexical_weight: 0.4,
-      vector_weight: 0.6,
-      fusion_strategy: 'reciprocal_rank_fusion',
-      top_k: 10,
-      rerank_enabled: true,
+      query: 'Methods',
+      candidates: [
+        {
+          doc_id: 'review',
+          title: 'Review of methods'
+        }
+      ]
     },
     defaultUpdatePatch: {
-      status: 'completed',
-      metadata: { reviewed_by_ui: true },
+      checkpoint_cursor: 'page-2'
     },
   },
   {
@@ -124,17 +101,20 @@ const BATCH3_ENGINES: readonly EngineConfig<Batch3EngineId>[] = [
       'Automated OpenAPI contract validation, load latency budgeting, and golden regression verification pipeline.',
     route: '/api/v2/adv_notebook/automated-contract-load-regression-ci-suite',
     defaultPayload: {
-      title: 'Nightly Contract, Load & Regression Gate',
-      target_env: 'staging',
-      suites: ['openapi_contract', 'k6_load_profile', 'golden_regression'],
-      target_rps: 50,
-      p95_latency_budget_ms: 250,
-      max_error_rate: 0.005,
-      fail_fast: false,
+      commit_sha: '92e8774ad18ad669652442f11e9fc8b3d2d1565a',
+      branch: 'main',
+      checks: [
+        {
+          suite_name: 'integration',
+          passed: 4,
+          failed: 0,
+          skipped: 0,
+          p95_latency_ms: 420
+        }
+      ]
     },
     defaultUpdatePatch: {
-      status: 'completed',
-      metadata: { reviewed_by_ui: true },
+      notes: 'Reviewed CI results'
     },
   },
 ] as const

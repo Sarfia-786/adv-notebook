@@ -4,7 +4,7 @@ This document defines the mandatory local and CI verification baseline, the 4-la
 
 ## 1. Local & CI Baseline Commands
 
-Every pull request targeting `main` must pass all baseline lint, format, type-check, test, and PR-evidence gates before merge:
+Every pull request targeting `main` or `prod/foundation-80pr` must pass all baseline lint, format, type-check, test, and PR-evidence gates before merge:
 
 ```bash
 # 1. Python static lint
@@ -20,18 +20,41 @@ python -m mypy .
 node --test scripts/ci/verify-pr-evidence.test.mjs
 
 # 5. Structured pytest execution (emits JSON report for evidence verification)
-python scripts/ci/run_pytest_json.py
+python -m scripts.ci.run_pytest_json --report /tmp/unit.json tests/test_auth_guard.py tests/test_prod_kernel.py tests/test_typed_exceptions_reach_handlers.py
 
-# 6. PR evidence & policy gate verification
+# 6. PR evidence & policy gate verification (set PR_NUMBER to the reviewed PR)
+gh pr view "$PR_NUMBER" --json body --jq .body > /tmp/pr-body.md
+gh pr diff "$PR_NUMBER" > /tmp/pr.diff
 node scripts/ci/verify-pr-evidence.mjs \
-  --pr-body <path-to-pr-body.md> \
-  --diff <path-to-pr.diff> \
-  --test-report <path-to-pytest-report.json>
+  --pr-body /tmp/pr-body.md \
+  --diff /tmp/pr.diff \
+  --test-report /tmp/unit.json
 ```
 
 > **Rule:** Never report a check as passing unless you executed the exact command above against the final commit and observed a zero exit code.
 
 ---
+
+### Reproduce the live gate locally
+
+From the repository root, install Docker, uv and Node 22. Use free loopback ports 15055 and 13001. Run the following commands.
+
+```bash
+uv sync --frozen
+npm ci --prefix frontend
+uv run playwright install --with-deps chromium
+scripts/ci/verify-foundation.sh
+```
+
+Set `CHROMIUM_PATH` to use a local Chromium installation. The script starts an in-memory SurrealDB on a random loopback port, runs migrations 1–45 up/down/up, verifies isolation, conflicts, usage, outages and revocation, then runs a production browser sign-in test. It replaces the local build in `frontend/.next` and stops the services it started. Run the script against a clean checkout. Run `uv run pytest tests/` and the frontend coverage and lint commands separately.
+
+### Studio deployment
+
+Take a backup before deploying. Upgrade from main at migration 28 or start with a fresh namespace. Run one API instance until startup reports version 45 before scaling workers. These are pre-release migrations. A database created by the earlier unmerged Foundation preview needs a fresh namespace or an explicit export, ID mapping and audited import. Restore a snapshot to roll back a populated system. Down migrations remove the corresponding tables.
+
+Use a unique `OPEN_NOTEBOOK_ENCRYPTION_KEY` and explicit `CORS_ORIGINS`. Rotate via `OPEN_NOTEBOOK_ENCRYPTION_KEY_PREVIOUS` for the existing session lifetime, then remove the old key. Provision a `prod_tenant_membership` and an independently generated high-entropy API key. Store only its SHA-256 lookup digest under `prod_api_key` with the matching tenant and actor and minimum roles. Revoke the row or await `revoke_session_jti` for a signed session. No credentials belong in a URL. Open `/prod-studio` and connect. A clean Foundation installation has no optional modules.
+
+Leave `ALLOW_DEGRADED_FALLBACK=false` in production. Use `create(record, usage_units=units)` to commit charges and records together. Check the saved run before redispatching any external operation. The [storage decision](../7-DEVELOPMENT/decisions/ADR-015-studio-state.md) describes the shared limits.
 
 ## 2. 4-Layer 100% Production Completion Checklist
 

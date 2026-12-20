@@ -13,7 +13,7 @@ export type Batch8EngineId =
   | 'R41-F39'
   | 'R41-F40'
 
-const BATCH8_ENGINES: readonly EngineConfig<Batch8EngineId>[] = [
+export const BATCH8_ENGINES: readonly EngineConfig<Batch8EngineId>[] = [
   {
     id: 'R41-F36',
     shortLabel: 'R41-F36 Geo-Replication',

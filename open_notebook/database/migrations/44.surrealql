@@ -2,8 +2,9 @@
 -- optimistic locking version, and soft-delete deleted_at.
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_pgvector_unified_storage_f71 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_pgvector_unified_storage_f71 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_pgvector_unified_storage_f71 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_pgvector_unified_storage_f71 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_pgvector_unified_storage_f71 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_pgvector_unified_storage_f71 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_pgvector_unified_storage_f71 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_pgvector_unified_storage_f71 TYPE string;
@@ -17,8 +18,9 @@ DEFINE INDEX IF NOT EXISTS idx_f71_tenant_idem ON adv_notebook_pgvector_unified_
 DEFINE INDEX IF NOT EXISTS idx_f71_tenant_created ON adv_notebook_pgvector_unified_storage_f71 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_provenance_audit_ledger_f72 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_provenance_audit_ledger_f72 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_provenance_audit_ledger_f72 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_provenance_audit_ledger_f72 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_provenance_audit_ledger_f72 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_provenance_audit_ledger_f72 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_provenance_audit_ledger_f72 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_provenance_audit_ledger_f72 TYPE string;
@@ -32,8 +34,9 @@ DEFINE INDEX IF NOT EXISTS idx_f72_tenant_idem ON adv_notebook_provenance_audit_
 DEFINE INDEX IF NOT EXISTS idx_f72_tenant_created ON adv_notebook_provenance_audit_ledger_f72 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_research_mcp_server_f73 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_research_mcp_server_f73 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_research_mcp_server_f73 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_research_mcp_server_f73 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_research_mcp_server_f73 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_research_mcp_server_f73 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_research_mcp_server_f73 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_research_mcp_server_f73 TYPE string;
@@ -47,8 +50,9 @@ DEFINE INDEX IF NOT EXISTS idx_f73_tenant_idem ON adv_notebook_research_mcp_serv
 DEFINE INDEX IF NOT EXISTS idx_f73_tenant_created ON adv_notebook_research_mcp_server_f73 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_scheduled_briefings_f74 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_scheduled_briefings_f74 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_scheduled_briefings_f74 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_scheduled_briefings_f74 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_scheduled_briefings_f74 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_scheduled_briefings_f74 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_scheduled_briefings_f74 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_scheduled_briefings_f74 TYPE string;
@@ -62,8 +66,9 @@ DEFINE INDEX IF NOT EXISTS idx_f74_tenant_idem ON adv_notebook_scheduled_briefin
 DEFINE INDEX IF NOT EXISTS idx_f74_tenant_created ON adv_notebook_scheduled_briefings_f74 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_synthesis_evals_f75 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_synthesis_evals_f75 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_synthesis_evals_f75 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_synthesis_evals_f75 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_synthesis_evals_f75 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_synthesis_evals_f75 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_synthesis_evals_f75 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_synthesis_evals_f75 TYPE string;

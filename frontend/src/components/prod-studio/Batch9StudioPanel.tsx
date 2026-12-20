@@ -13,7 +13,7 @@ export type Batch9EngineId =
   | 'R41-F44'
   | 'R41-F45'
 
-const BATCH9_ENGINES: readonly EngineConfig<Batch9EngineId>[] = [
+export const BATCH9_ENGINES: readonly EngineConfig<Batch9EngineId>[] = [
   {
     id: 'R41-F41',
     shortLabel: 'R41-F41 Multi-Thousand Scale',

@@ -13,7 +13,7 @@ export type Batch2EngineId =
   | 'R41-F09'
   | 'R41-F10'
 
-const BATCH2_ENGINES: readonly EngineConfig<Batch2EngineId>[] = [
+export const BATCH2_ENGINES: readonly EngineConfig<Batch2EngineId>[] = [
   {
     id: 'R41-F06',
     shortLabel: 'R41-F06 CRDT Notes',
@@ -22,18 +22,26 @@ const BATCH2_ENGINES: readonly EngineConfig<Batch2EngineId>[] = [
       'Conflict-free replicated data type (CRDT) collaborative research notes with vector-clock synchronization.',
     route: '/api/v2/adv_notebook/r11-crdt-multiplayer-research-notes',
     defaultPayload: {
-      title: 'Collaborative Architecture Review Notes',
-      notebook_id: 'nb_core_research',
-      crdt_engine: 'yjs_v13',
-      document_key: 'doc_r11_multiplayer_notes_01',
-      participants: ['editor_alice', 'editor_bob'],
-      initial_markdown:
-        '# Research Synthesis\n- Capture CRDT merge invariants\n- Verify offline reconnect convergence',
-      snapshot_interval_seconds: 30,
+      notebook_id: 'literature',
+      query: 'Which studies replicate?',
+      operations: [
+        {
+          block_id: 'intro',
+          actor_id: 'researcher',
+          lamport_ts: 1,
+          content: 'Research overview'
+        }
+      ]
     },
     defaultUpdatePatch: {
-      status: 'completed',
-      metadata: { reviewed_by_ui: true },
+      operations: [
+        {
+          block_id: 'intro',
+          actor_id: 'researcher',
+          lamport_ts: 2,
+          content: 'Updated overview'
+        }
+      ]
     },
   },
   {
@@ -44,22 +52,22 @@ const BATCH2_ENGINES: readonly EngineConfig<Batch2EngineId>[] = [
       'Structured extraction of study cohorts, methodologies, primary findings, and bias assessments across sources.',
     route: '/api/v2/adv_notebook/structured-literature-evidence-matrix',
     defaultPayload: {
-      title: 'Clinical RAG Benchmark Evidence Matrix',
-      notebook_id: 'nb_literature_review',
-      source_document_ids: ['paper_2025_rag_eval', 'paper_2026_grounding_bench'],
+      matrix_title: 'Replication evidence',
       columns: [
-        'study_design',
-        'sample_size',
-        'primary_metric',
-        'key_finding',
-        'risk_of_bias',
+        'result',
+        'year'
       ],
-      citation_required: true,
-      min_confidence: 0.85,
+      cells: [
+        {
+          source_id: 'review',
+          column_key: 'result',
+          claim: 'Replication succeeded',
+          supporting_quote: 'Replicated at both sites'
+        }
+      ]
     },
     defaultUpdatePatch: {
-      status: 'completed',
-      metadata: { reviewed_by_ui: true },
+      status_override: 'archived'
     },
   },
   {
@@ -70,17 +78,20 @@ const BATCH2_ENGINES: readonly EngineConfig<Batch2EngineId>[] = [
       'Bidirectional synchronization for Zotero, Obsidian, and Notion workspaces exposed via MCP endpoints.',
     route: '/api/v2/adv_notebook/zotero-obsidian-notion-sync-mcp-api',
     defaultPayload: {
-      title: 'Bidirectional Zotero & Obsidian Vault Sync',
-      notebook_id: 'nb_core_research',
-      connectors: ['zotero', 'obsidian', 'notion'],
-      sync_direction: 'bidirectional',
-      conflict_resolution: 'last_write_wins_with_audit',
-      mcp_expose_tools: true,
-      include_attachments: false,
+      connector: 'zotero',
+      capabilities: [
+        'read_notes'
+      ],
+      items: [
+        {
+          external_id: 'review',
+          title: 'Research brief',
+          content_sha256: '92e8774ad18ad669652442f11e9fc8b3d2d1565ae6ef34dffbac14125108bf90'
+        }
+      ]
     },
     defaultUpdatePatch: {
-      status: 'completed',
-      metadata: { reviewed_by_ui: true },
+      status_override: 'archived'
     },
   },
   {
@@ -91,17 +102,28 @@ const BATCH2_ENGINES: readonly EngineConfig<Batch2EngineId>[] = [
       'Relationship-based access control (ReBAC) authorization checks and strict multi-tenant boundary enforcement.',
     route: '/api/v2/adv_notebook/r22-authzed-rebac-tenant-isolation',
     defaultPayload: {
-      title: 'Workspace Tenant Isolation Policy Audit',
-      tenant_id: 'tenant_enterprise_01',
       resource_type: 'notebook',
-      resource_id: 'nb_core_research',
-      subject_relation: 'editor',
-      enforce_row_level_isolation: true,
-      consistency_mode: 'at_least_as_fresh',
+      resource_id: 'literature',
+      permission: 'read',
+      subject_id: 'researcher',
+      tuples: [
+        {
+          resource_type: 'notebook',
+          resource_id: 'literature',
+          relation: 'owner',
+          subject_id: 'researcher'
+        }
+      ]
     },
     defaultUpdatePatch: {
-      status: 'completed',
-      metadata: { reviewed_by_ui: true },
+      tuples: [
+        {
+          resource_type: 'notebook',
+          resource_id: 'literature',
+          relation: 'owner',
+          subject_id: 'researcher'
+        }
+      ]
     },
   },
   {
@@ -112,16 +134,19 @@ const BATCH2_ENGINES: readonly EngineConfig<Batch2EngineId>[] = [
       'Policy-aware multi-model AI routing with real-time PII/secret redaction and DLP egress guardrails.',
     route: '/api/v2/adv_notebook/r38-unified-ai-router-dlp-guardrails',
     defaultPayload: {
-      title: 'DLP-Protected Research Summarization Route',
-      routing_policy: 'cost_latency_balanced',
-      preferred_tiers: ['local_vllm', 'managed_frontier'],
-      dlp_rules: ['pii_redact', 'secrets_block', 'hipaa_phi_mask'],
-      max_tokens: 2048,
-      fallback_enabled: true,
+      prompt_text: 'Summarize the review',
+      candidates: [
+        {
+          provider: 'ollama',
+          model_id: 'llama3.2',
+          cost_per_1k_usd: 0.01,
+          p95_latency_ms: 450,
+          quality_score: 0.92
+        }
+      ]
     },
     defaultUpdatePatch: {
-      status: 'completed',
-      metadata: { reviewed_by_ui: true },
+      status_override: 'archived'
     },
   },
 ] as const

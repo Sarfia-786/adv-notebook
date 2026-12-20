@@ -13,7 +13,7 @@ export type Batch11EngineId =
   | 'R41-F54'
   | 'R41-F55'
 
-const BATCH11_ENGINES: readonly EngineConfig<Batch11EngineId>[] = [
+export const BATCH11_ENGINES: readonly EngineConfig<Batch11EngineId>[] = [
   {
     id: 'R41-F51',
     shortLabel: 'R41-F51 Multilingual Dubs',

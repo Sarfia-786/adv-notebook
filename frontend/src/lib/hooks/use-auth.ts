@@ -19,31 +19,21 @@ export function useAuth() {
   } = useAuthStore()
 
   useEffect(() => {
-    // Only check auth after the store has hydrated from localStorage
-    if (hasHydrated) {
-      // First check if auth is required
-      if (authRequired === null) {
-        checkAuthRequired().then((required) => {
-          // If auth is required, check if we have valid credentials
-          if (required) {
-            checkAuth()
-          }
-        })
-      } else if (authRequired) {
-        // Auth is required, check credentials
-        checkAuth()
-      }
-      // If authRequired === false, we're already authenticated (set in checkAuthRequired)
+    if (!hasHydrated) return
+    if (authRequired === null) {
+      // The store publishes the failure so the connection guard can offer retry.
+      void checkAuthRequired().catch(() => undefined)
+    } else if (authRequired) {
+      void checkAuth()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasHydrated, authRequired])
+  }, [hasHydrated, authRequired, checkAuth, checkAuthRequired])
 
   const handleLogin = async (password: string) => {
     const success = await login(password)
     if (success) {
       // Check if there's a stored redirect path
       const redirectPath = sessionStorage.getItem('redirectAfterLogin')
-      if (redirectPath) {
+      if (redirectPath && redirectPath.startsWith('/') && !redirectPath.startsWith('//') && !redirectPath.includes('\\')) {
         sessionStorage.removeItem('redirectAfterLogin')
         router.push(redirectPath)
       } else {
@@ -60,7 +50,7 @@ export function useAuth() {
 
   return {
     isAuthenticated,
-    isLoading: isLoading || !hasHydrated, // Treat lack of hydration as loading
+    isLoading: isLoading || !hasHydrated || (authRequired === null && !error),
     error,
     login: handleLogin,
     logout: handleLogout

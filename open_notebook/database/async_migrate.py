@@ -35,18 +35,33 @@ class AsyncMigration:
 
     async def run(self, bump: bool = True) -> None:
         """Run the migration."""
-        try:
-            async with db_connection() as connection:
-                await connection.query(self.sql)
-
-            if bump:
-                await bump_version()
-            else:
-                await lower_version()
-
-        except Exception as e:
-            logger.error(f"Migration failed: {str(e)}")
-            raise
+        current = await get_latest_version()
+        if not bump and current == 0:
+            raise ValueError("No migration to reverse")
+        version = current + 1 if bump else current
+        marker = (
+            "CREATE type::thing('_sbl_migrations', $version) SET version = $version, applied_at = time::now();"
+            if bump
+            else "DELETE type::thing('_sbl_migrations', $version);"
+        )
+        # The SDK's query() exposes only the first result. An error later in
+        # the file must roll back both the DDL and the version marker.
+        async with db_connection() as connection:
+            response = await connection.query_raw(
+                f"BEGIN TRANSACTION; {self.sql.rstrip(';')}; {marker} COMMIT TRANSACTION;",
+                {"version": version},
+            )
+        results = response.get("result")
+        if not results:
+            raise RuntimeError(f"Migration {version} failed: {response.get('error')}")
+        errors = [
+            str(row.get("result")) for row in results if row.get("status") != "OK"
+        ]
+        if errors:
+            detail = next(
+                (msg for msg in errors if "transaction" not in msg.lower()), errors[0]
+            )
+            raise RuntimeError(f"Migration {version} failed: {detail}")
 
 
 class AsyncMigrationRunner:
@@ -322,42 +337,10 @@ class AsyncMigrationManager:
 # Database version management functions
 async def get_latest_version() -> int:
     """Get the latest version from the migrations table."""
-    try:
-        versions = await get_all_versions()
-        if not versions:
-            return 0
-        return max(version["version"] for version in versions)
-    except Exception:
-        # If migrations table doesn't exist, we're at version 0
-        return 0
+    versions = await get_all_versions()
+    return max((entry["version"] for entry in versions), default=0)
 
 
 async def get_all_versions() -> List[dict]:
-    """Get all versions from the migrations table."""
-    try:
-        result = await repo_query("SELECT * FROM _sbl_migrations ORDER BY version;")
-        return result
-    except Exception:
-        # If table doesn't exist, return empty list
-        return []
-
-
-async def bump_version() -> None:
-    """Bump the version by adding a new entry to migrations table."""
-    current_version = await get_latest_version()
-    new_version = current_version + 1
-
-    await repo_query(
-        "CREATE type::thing('_sbl_migrations', $version) SET version = $version, applied_at = time::now();",
-        {"version": new_version},
-    )
-
-
-async def lower_version() -> None:
-    """Lower the version by removing the latest entry from migrations table."""
-    current_version = await get_latest_version()
-    if current_version > 0:
-        await repo_query(
-            "DELETE type::thing('_sbl_migrations', $version);",
-            {"version": current_version},
-        )
+    """An absent table returns no rows. Connection or schema errors must surface."""
+    return await repo_query("SELECT * FROM _sbl_migrations ORDER BY version;")

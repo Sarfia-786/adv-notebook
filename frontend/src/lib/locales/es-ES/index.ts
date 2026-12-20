@@ -1,6 +1,18 @@
 import type { TranslationShape } from '../en-US';
 
 export const esES = {
+  studio: {
+    title: "Prod Studio",
+    credential: "Clave de API o token Bearer",
+    hint: "Deja este campo vacío para usar la sesión actual. Las credenciales permanecen en esta pestaña hasta que te desconectes.",
+    connect: "Conectar",
+    disconnect: "Desconectar",
+    empty: "Aún no se han instalado módulos.",
+    denied: "Acceso denegado. Verifica tus credenciales y tu espacio de trabajo.",
+    error: "Studio no está disponible. Vuelve a intentarlo.",
+    feature: "Módulo",
+    readOnly: "Solo lectura",
+  },
   common: {
     search: "Buscar...",
     create: "Nuevo",

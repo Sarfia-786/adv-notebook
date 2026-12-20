@@ -4,6 +4,18 @@ import type { TranslationShape } from '../en-US';
 // Translate values only; do not change keys, placeholders or structure.
 
 export const deDE = {
+  studio: {
+    title: "Prod Studio",
+    credential: "API-Schlüssel oder Bearer-Token",
+    hint: "Leer lassen, um die aktuelle Sitzung zu verwenden. Zugangsdaten bleiben bis zur Trennung in diesem Tab.",
+    connect: "Verbinden",
+    disconnect: "Trennen",
+    empty: "Es sind noch keine Funktionen installiert.",
+    denied: "Zugriff verweigert. Zugangsdaten und Mitgliedschaft prüfen.",
+    error: "Studio ist nicht verfügbar. Erneut versuchen.",
+    feature: "Funktion",
+    readOnly: "Nur lesen",
+  },
   common: {
     search: "Suchen...",
     create: "Neu",

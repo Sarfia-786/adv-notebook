@@ -8,7 +8,7 @@ import type {
 
 export type EngineId = 'R41-F01' | 'R41-F02' | 'R41-F03' | 'R41-F04' | 'R41-F05'
 
-const BATCH1_ENGINES: readonly EngineConfig<EngineId>[] = [
+export const BATCH1_ENGINES: readonly EngineConfig<EngineId>[] = [
   {
     id: 'R41-F01',
     shortLabel: 'R41-F01 Graph RAG',
@@ -17,16 +17,15 @@ const BATCH1_ENGINES: readonly EngineConfig<EngineId>[] = [
       'Multi-hop entity & community graph synthesis across linked notebooks.',
     route: '/api/v2/adv_notebook/r42-graph-rag-cross-notebook-engine',
     defaultPayload: {
-      title: 'Cross-Notebook Architecture Synthesis',
-      query: 'Identify shared architectural bottlenecks across active research notebooks',
-      notebook_ids: ['nb_core_research', 'nb_prod_architecture'],
+      query: 'What evidence supports the main finding?',
+      notebook_ids: [
+        'literature'
+      ],
       max_hops: 2,
-      top_k: 12,
-      include_community_summaries: true,
+      top_k: 12
     },
     defaultUpdatePatch: {
-      status: 'completed',
-      metadata: { reviewed_by_ui: true },
+      status_override: 'archived'
     },
   },
   {
@@ -37,19 +36,26 @@ const BATCH1_ENGINES: readonly EngineConfig<EngineId>[] = [
       'Multilingual multi-speaker podcast synthesis supporting up to 646 languages.',
     route: '/api/v2/adv_notebook/r02-646-lang-multi-speaker-podcasts',
     defaultPayload: {
-      title: 'Weekly Research Briefing Episode',
-      source_notebook_id: 'nb_core_research',
-      language_code: 'en-US',
-      target_duration_minutes: 8,
-      speakers: [
-        { role: 'host', name: 'Alex', voice_profile: 'warm_editorial' },
-        { role: 'analyst', name: 'Maya', voice_profile: 'crisp_technical' },
+      episode_title: 'Weekly review',
+      source_ids: [
+        'review'
       ],
-      script_style: 'conversational_deep_dive',
+      target_language: 'en-US',
+      speakers: [
+        {
+          speaker_id: 'host',
+          voice_name: 'alloy',
+          bcp47_lang: 'en-US'
+        },
+        {
+          speaker_id: 'guest',
+          voice_name: 'nova',
+          bcp47_lang: 'en-US'
+        }
+      ]
     },
     defaultUpdatePatch: {
-      status: 'completed',
-      metadata: { reviewed_by_ui: true },
+      status_override: 'archived'
     },
   },
   {
@@ -60,16 +66,16 @@ const BATCH1_ENGINES: readonly EngineConfig<EngineId>[] = [
       'Low-latency barge-in voice Q&A session anchored to podcast transcripts.',
     route: '/api/v2/adv_notebook/interactive-podcast-live-voice-q-a',
     defaultPayload: {
-      title: 'Live Listener Q&A Session',
-      episode_id: 'ep_weekly_briefing_01',
-      question_text: 'How does the graph index handle incremental document updates?',
-      barge_in_enabled: true,
-      voice_locale: 'en-US',
-      max_response_seconds: 30,
+      podcast_episode_id: 'briefing'
     },
     defaultUpdatePatch: {
-      status: 'completed',
-      metadata: { reviewed_by_ui: true },
+      delta_turns: [
+        {
+          actor_id: 'host',
+          lamport_ts: 1,
+          utterance: 'What were the main findings?'
+        }
+      ]
     },
   },
   {
@@ -80,16 +86,21 @@ const BATCH1_ENGINES: readonly EngineConfig<EngineId>[] = [
       'Coordinate-accurate PDF bounding-box citation extraction and verification.',
     route: '/api/v2/adv_notebook/clickable-r01-pdf-bounding-citations',
     defaultPayload: {
-      title: 'Quarterly Report Citation Extraction',
-      document_id: 'doc_r01_quarterly_report',
-      page_range: { start: 1, end: 12 },
-      extract_bounding_boxes: true,
-      coordinate_space: 'normalized_0_1',
-      min_confidence: 0.85,
+      source_id: 'report',
+      document_sha256: '92e8774ad18ad669652442f11e9fc8b3d2d1565ae6ef34dffbac14125108bf90',
+      spans: [
+        {
+          page: 1,
+          x0: 0.1,
+          y0: 0.2,
+          x1: 0.6,
+          y1: 0.25,
+          quote: 'Research brief'
+        }
+      ]
     },
     defaultUpdatePatch: {
-      status: 'completed',
-      metadata: { reviewed_by_ui: true },
+      min_confidence: 0.9
     },
   },
   {
@@ -100,16 +111,18 @@ const BATCH1_ENGINES: readonly EngineConfig<EngineId>[] = [
       'Local-first meeting audio diarization, transcription, and action-item indexing.',
     route: '/api/v2/adv_notebook/r10-local-audio-meeting-ingestion',
     defaultPayload: {
-      title: 'Engineering Sync Recording Ingestion',
-      source_uri: 'local://meetings/eng-sync-2026-12.wav',
-      diarization_enabled: true,
-      language_hint: 'auto',
-      extract_action_items: true,
-      sample_rate_hz: 16000,
+      meeting_title: 'Research meeting',
+      duration_seconds: 180,
+      audio_sha256: '92e8774ad18ad669652442f11e9fc8b3d2d1565ae6ef34dffbac14125108bf90'
     },
     defaultUpdatePatch: {
-      status: 'completed',
-      metadata: { reviewed_by_ui: true },
+      policy_dag: [
+        {
+          rule_id: 'review',
+          action: 'allow',
+          condition_expr: 'consent'
+        }
+      ]
     },
   },
 ] as const

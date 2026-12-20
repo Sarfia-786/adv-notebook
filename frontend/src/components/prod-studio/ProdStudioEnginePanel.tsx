@@ -61,6 +61,7 @@ import {
 } from '@/components/prod-studio/prodStudioShared'
 
 export interface ProdStudioEnginePanelProps {
+  canWrite?: boolean
   batchNumber: number
   title: string
   subtitle: string
@@ -81,6 +82,7 @@ const STATUS_FILTER_OPTIONS = [
 ] as const
 
 export function ProdStudioEnginePanel({
+  canWrite = false,
   batchNumber,
   title,
   subtitle,
@@ -138,7 +140,7 @@ export function ProdStudioEnginePanel({
 
   // Runs list & filtering state
   const [runs, setRuns] = useState<EngineRun[]>([])
-  const [isLoadingRuns, setIsLoadingRuns] = useState<boolean>(false)
+  const [isLoadingRuns, setIsLoadingRuns] = useState<boolean>(true)
   const [runsError, setRunsError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [statusFilter, setStatusFilter] = useState<string>('all')
@@ -198,8 +200,8 @@ export function ProdStudioEnginePanel({
   }, [])
 
   const probeHealth = useCallback(
-    async (engine: EngineConfig) => {
-      setHealth({
+    async (engine: EngineConfig, signal?: AbortSignal) => {
+      if (!signal) setHealth({
         status: 'loading',
         httpStatus: null,
         detail: 'Checking healthz...',
@@ -209,6 +211,7 @@ export function ProdStudioEnginePanel({
       try {
         const response = await fetch(`${engine.route}/healthz`, {
           method: 'GET',
+          signal,
           credentials: 'include',
           headers: getHeaders({ Accept: 'application/json' }),
           cache: 'no-store',
@@ -239,6 +242,7 @@ export function ProdStudioEnginePanel({
             reportedStatus === 'healthy' ||
             reportedStatus === 'ok')
 
+        if (signal?.aborted) return
         setHealth({
           status: isHealthy ? 'healthy' : 'degraded',
           httpStatus: response.status,
@@ -248,6 +252,7 @@ export function ProdStudioEnginePanel({
       } catch (err) {
         const message =
           err instanceof Error ? err.message : 'Network error probing healthz'
+        if (signal?.aborted) return
         setHealth({
           status: 'degraded',
           httpStatus: null,
@@ -260,12 +265,15 @@ export function ProdStudioEnginePanel({
   )
 
   const fetchRuns = useCallback(
-    async (engine: EngineConfig) => {
-      setIsLoadingRuns(true)
-      setRunsError(null)
+    async (engine: EngineConfig, signal?: AbortSignal) => {
+      if (!signal) {
+        setIsLoadingRuns(true)
+        setRunsError(null)
+      }
       try {
         const response = await fetch(engine.route, {
           method: 'GET',
+          signal,
           credentials: 'include',
           headers: getHeaders({ Accept: 'application/json' }),
           cache: 'no-store',
@@ -276,20 +284,25 @@ export function ProdStudioEnginePanel({
         }
 
         const data: unknown = await response.json()
-        setRuns(extractRunsFromResponse(data))
+        if (!signal?.aborted) setRuns(extractRunsFromResponse(data))
       } catch (err) {
+        if (signal?.aborted) return
         setRunsError(
           err instanceof Error ? err.message : 'Failed to load engine runs.'
         )
       } finally {
-        setIsLoadingRuns(false)
+        if (!signal?.aborted) setIsLoadingRuns(false)
       }
     },
     [getHeaders]
   )
 
-  useEffect(() => {
-    if (!activeEngine) return
+  function selectEngine(id: string) {
+    setIsLoadingRuns(true)
+    setActiveEngineId(id)
+    setRuns([])
+    setRunsError(null)
+    setIdempotencyKey(generateIdempotencyKey(id))
     stopStream()
     setStreamRunId(null)
     setStreamFrames([])
@@ -302,11 +315,15 @@ export function ProdStudioEnginePanel({
     setMutationFeedback(null)
     setSearchQuery('')
     setStatusFilter('all')
-    setIdempotencyKey(generateIdempotencyKey(activeEngine.id))
+  }
 
-    void probeHealth(activeEngine)
-    void fetchRuns(activeEngine)
-  }, [activeEngine, fetchRuns, probeHealth, stopStream])
+  useEffect(() => {
+    if (!activeEngine) return
+    const controller = new AbortController()
+    void probeHealth(activeEngine, controller.signal)
+    void fetchRuns(activeEngine, controller.signal)
+    return () => controller.abort()
+  }, [activeEngine, fetchRuns, probeHealth])
 
   useEffect(() => {
     return () => {
@@ -343,6 +360,7 @@ export function ProdStudioEnginePanel({
 
   const handleCreateRun = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (!canWrite) return
     if (!activeEngine) return
     setCreateError(null)
     setCreateSuccess(null)
@@ -421,6 +439,7 @@ export function ProdStudioEnginePanel({
 
   const handleUpdateRun = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (!canWrite) return
     if (!editingRun || !activeEngine) return
     setMutationFeedback(null)
 
@@ -770,7 +789,7 @@ export function ProdStudioEnginePanel({
       {/* Engine Selector Tabs */}
       <Tabs
         value={activeEngineId}
-        onValueChange={(value) => setActiveEngineId(value)}
+        onValueChange={selectEngine}
         className="w-full"
       >
         <div className="overflow-x-auto">
@@ -858,7 +877,7 @@ export function ProdStudioEnginePanel({
                   )}
 
                   <div className="flex items-center justify-end gap-2">
-                    <Button type="submit" disabled={isCreating}>
+                    <Button type="submit" disabled={!canWrite || isCreating || !idempotencyKey.trim()}>
                       {isCreating ? (
                         <LoadingSpinner size="sm" />
                       ) : (
@@ -1094,7 +1113,7 @@ export function ProdStudioEnginePanel({
                                     size="sm"
                                     aria-label={`Update run ${run.id}`}
                                     onClick={() => openEditForRun(run)}
-                                    disabled={isRowMutating}
+                                    disabled={!canWrite || isRowMutating}
                                   >
                                     <Pencil className="h-3.5 w-3.5" />
                                     Update
@@ -1105,7 +1124,7 @@ export function ProdStudioEnginePanel({
                                     size="sm"
                                     aria-label={`Delete run ${run.id}`}
                                     onClick={() => setPendingDeleteRun(run)}
-                                    disabled={isRowMutating}
+                                    disabled={!canWrite || isRowMutating}
                                   >
                                     {isRowMutating ? (
                                       <LoadingSpinner size="sm" />

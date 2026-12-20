@@ -2,8 +2,9 @@
 -- optimistic locking version, and soft-delete deleted_at.
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_telemetry_slo_windows_f11 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_telemetry_slo_windows_f11 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_telemetry_slo_windows_f11 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_telemetry_slo_windows_f11 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_telemetry_slo_windows_f11 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_telemetry_slo_windows_f11 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_telemetry_slo_windows_f11 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_telemetry_slo_windows_f11 TYPE string;
@@ -17,8 +18,9 @@ DEFINE INDEX IF NOT EXISTS idx_f11_tenant_idem ON adv_notebook_telemetry_slo_win
 DEFINE INDEX IF NOT EXISTS idx_f11_tenant_created ON adv_notebook_telemetry_slo_windows_f11 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_mcp_tool_invocations_f12 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_mcp_tool_invocations_f12 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_mcp_tool_invocations_f12 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_mcp_tool_invocations_f12 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_mcp_tool_invocations_f12 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_mcp_tool_invocations_f12 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_mcp_tool_invocations_f12 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_mcp_tool_invocations_f12 TYPE string;
@@ -32,8 +34,9 @@ DEFINE INDEX IF NOT EXISTS idx_f12_tenant_idem ON adv_notebook_mcp_tool_invocati
 DEFINE INDEX IF NOT EXISTS idx_f12_tenant_created ON adv_notebook_mcp_tool_invocations_f12 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_cloudevents_outbox_f13 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_cloudevents_outbox_f13 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_cloudevents_outbox_f13 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_cloudevents_outbox_f13 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_cloudevents_outbox_f13 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_cloudevents_outbox_f13 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_cloudevents_outbox_f13 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_cloudevents_outbox_f13 TYPE string;
@@ -47,8 +50,9 @@ DEFINE INDEX IF NOT EXISTS idx_f13_tenant_idem ON adv_notebook_cloudevents_outbo
 DEFINE INDEX IF NOT EXISTS idx_f13_tenant_created ON adv_notebook_cloudevents_outbox_f13 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_search_sync_checkpoints_f14 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_search_sync_checkpoints_f14 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_search_sync_checkpoints_f14 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_search_sync_checkpoints_f14 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_search_sync_checkpoints_f14 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_search_sync_checkpoints_f14 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_search_sync_checkpoints_f14 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_search_sync_checkpoints_f14 TYPE string;
@@ -62,8 +66,9 @@ DEFINE INDEX IF NOT EXISTS idx_f14_tenant_idem ON adv_notebook_search_sync_check
 DEFINE INDEX IF NOT EXISTS idx_f14_tenant_created ON adv_notebook_search_sync_checkpoints_f14 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_ci_quality_snapshots_f15 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_ci_quality_snapshots_f15 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_ci_quality_snapshots_f15 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_ci_quality_snapshots_f15 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_ci_quality_snapshots_f15 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_ci_quality_snapshots_f15 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_ci_quality_snapshots_f15 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_ci_quality_snapshots_f15 TYPE string;

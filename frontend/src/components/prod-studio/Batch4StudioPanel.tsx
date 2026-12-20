@@ -13,7 +13,7 @@ export type Batch4EngineId =
   | 'R41-F19'
   | 'R41-F20'
 
-const BATCH4_ENGINES: readonly EngineConfig<Batch4EngineId>[] = [
+export const BATCH4_ENGINES: readonly EngineConfig<Batch4EngineId>[] = [
   {
     id: 'R41-F16',
     shortLabel: 'R41-F16 Frozen SDKs',

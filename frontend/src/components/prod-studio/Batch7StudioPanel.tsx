@@ -13,7 +13,7 @@ export type Batch7EngineId =
   | 'R41-F34'
   | 'R41-F35'
 
-const BATCH7_ENGINES: readonly EngineConfig<Batch7EngineId>[] = [
+export const BATCH7_ENGINES: readonly EngineConfig<Batch7EngineId>[] = [
   {
     id: 'R41-F31',
     shortLabel: 'R41-F31 Sovereign Bundle',

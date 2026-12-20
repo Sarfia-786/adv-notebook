@@ -2,8 +2,9 @@
 -- optimistic locking version, and soft-delete deleted_at.
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_peer_review_queue_f66 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_peer_review_queue_f66 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_peer_review_queue_f66 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_peer_review_queue_f66 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_peer_review_queue_f66 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_peer_review_queue_f66 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_peer_review_queue_f66 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_peer_review_queue_f66 TYPE string;
@@ -17,8 +18,9 @@ DEFINE INDEX IF NOT EXISTS idx_f66_tenant_idem ON adv_notebook_peer_review_queue
 DEFINE INDEX IF NOT EXISTS idx_f66_tenant_created ON adv_notebook_peer_review_queue_f66 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_chat_escalation_sync_f67 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_chat_escalation_sync_f67 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_chat_escalation_sync_f67 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_chat_escalation_sync_f67 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_chat_escalation_sync_f67 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_chat_escalation_sync_f67 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_chat_escalation_sync_f67 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_chat_escalation_sync_f67 TYPE string;
@@ -32,8 +34,9 @@ DEFINE INDEX IF NOT EXISTS idx_f67_tenant_idem ON adv_notebook_chat_escalation_s
 DEFINE INDEX IF NOT EXISTS idx_f67_tenant_created ON adv_notebook_chat_escalation_sync_f67 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_sovereign_local_mode_f68 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_sovereign_local_mode_f68 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_sovereign_local_mode_f68 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_sovereign_local_mode_f68 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_sovereign_local_mode_f68 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_sovereign_local_mode_f68 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_sovereign_local_mode_f68 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_sovereign_local_mode_f68 TYPE string;
@@ -47,8 +50,9 @@ DEFINE INDEX IF NOT EXISTS idx_f68_tenant_idem ON adv_notebook_sovereign_local_m
 DEFINE INDEX IF NOT EXISTS idx_f68_tenant_created ON adv_notebook_sovereign_local_mode_f68 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_e2ee_research_vaults_f69 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_e2ee_research_vaults_f69 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_e2ee_research_vaults_f69 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_e2ee_research_vaults_f69 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_e2ee_research_vaults_f69 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_e2ee_research_vaults_f69 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_e2ee_research_vaults_f69 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_e2ee_research_vaults_f69 TYPE string;
@@ -62,8 +66,9 @@ DEFINE INDEX IF NOT EXISTS idx_f69_tenant_idem ON adv_notebook_e2ee_research_vau
 DEFINE INDEX IF NOT EXISTS idx_f69_tenant_created ON adv_notebook_e2ee_research_vaults_f69 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_pii_phi_redaction_f70 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_pii_phi_redaction_f70 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_pii_phi_redaction_f70 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_pii_phi_redaction_f70 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_pii_phi_redaction_f70 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_pii_phi_redaction_f70 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_pii_phi_redaction_f70 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_pii_phi_redaction_f70 TYPE string;

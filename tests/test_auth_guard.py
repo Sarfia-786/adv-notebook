@@ -39,7 +39,7 @@ def _build_test_app(
     async def _api_key_lookup(lookup_hash: str):
         return api_keys.get(lookup_hash)
 
-    async def _membership_lookup(tenant_id: str, actor_id: str):
+    async def _membership_lookup(tenant_id: str, actor_id: str, jti: str | None):
         return memberships.get((tenant_id, actor_id))
 
     async def _require_editor(request: Request):
@@ -108,7 +108,14 @@ def test_api_key_sha256_lookup_succeeds_and_blocks_tenant_header_mismatch() -> N
                 "revoked": False,
             }
         },
-        memberships={},
+        memberships={
+            ("tenant-alpha", "user-1"): {
+                "actor_id": "user-1",
+                "tenant_id": "tenant-alpha",
+                "active": True,
+                "roles": ["editor"],
+            }
+        },
     )
     client = TestClient(app)
 
@@ -206,7 +213,9 @@ def test_empty_roles_fail_closed_403() -> None:
     assert resp.json()["code"] == "FORBIDDEN_ROLE"
 
 
-def test_tampered_and_expired_tokens_fail_closed_401() -> None:
+def test_tampered_and_expired_tokens_fail_closed_401(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     token = issue_signed_session_token(
         tenant_id="tenant-alpha",
         actor_id="user-1",
@@ -226,10 +235,11 @@ def test_tampered_and_expired_tokens_fail_closed_401() -> None:
         ttl_seconds=1,
         signing_secret=TEST_SECRET,
     )
-    # Tamper exp via direct verification check with past timestamp
-    parts = expired.split(".")
-    assert len(parts) == 3
-    assert time.time() > 0
+    deadline = verify_signed_session_token(expired, signing_secret=TEST_SECRET)["exp"]
+    monkeypatch.setattr(time, "time", lambda: deadline)
+    with pytest.raises(ProdAuthError, match="expired") as exc_info:
+        verify_signed_session_token(expired, signing_secret=TEST_SECRET)
+    assert exc_info.value.status_code == 401
 
 
 def test_validated_signing_secret_rejects_missing_or_default(
@@ -247,3 +257,60 @@ def test_validated_signing_secret_rejects_missing_or_default(
 
     monkeypatch.setenv("OPEN_NOTEBOOK_ENCRYPTION_KEY", TEST_SECRET_RAW)
     assert len(get_validated_signing_secret()) == 32
+
+
+@pytest.mark.parametrize(
+    "expiry", ["bad", "", [], "2000-01-01T00:00:00Z", float("nan")]
+)
+def test_malformed_or_expired_api_key_is_rejected(expiry: object) -> None:
+    app = _build_test_app(
+        api_keys={
+            hash_api_key("key"): {
+                "revoked": False,
+                "expires_at": expiry,
+                "tenant_id": "a",
+                "actor_id": "b",
+                "roles": ["editor"],
+            }
+        },
+        memberships={
+            ("a", "b"): {
+                "tenant_id": "a",
+                "actor_id": "b",
+                "roles": ["editor"],
+                "active": True,
+            }
+        },
+    )
+    assert (
+        TestClient(app).post("/v2/write", headers={"X-API-Key": "key"}).status_code
+        == 401
+    )
+
+
+def test_cookie_mutation_requires_same_origin_and_active_membership() -> None:
+    membership = {
+        "tenant_id": "a",
+        "actor_id": "b",
+        "roles": ["editor"],
+        "active": True,
+    }
+    app = _build_test_app(api_keys={}, memberships={("a", "b"): membership})
+    client = TestClient(app)
+    client.cookies.set(
+        SESSION_COOKIE_NAME,
+        issue_signed_session_token(
+            tenant_id="a", actor_id="b", roles=["editor"], signing_secret=TEST_SECRET
+        ),
+    )
+    assert client.post("/v2/write").status_code == 403
+    assert (
+        client.post(
+            "/v2/write", headers={"Origin": "https://elsewhere.example"}
+        ).status_code
+        == 403
+    )
+    headers = {"Origin": "http://testserver"}
+    assert client.post("/v2/write", headers=headers).status_code == 200
+    membership["active"] = False
+    assert client.post("/v2/write", headers=headers).status_code == 403

@@ -2,8 +2,9 @@
 -- optimistic locking version, and soft-delete deleted_at.
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_web_clipper_f56 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_web_clipper_f56 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_web_clipper_f56 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_web_clipper_f56 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_web_clipper_f56 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_web_clipper_f56 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_web_clipper_f56 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_web_clipper_f56 TYPE string;
@@ -17,8 +18,9 @@ DEFINE INDEX IF NOT EXISTS idx_f56_tenant_idem ON adv_notebook_web_clipper_f56 F
 DEFINE INDEX IF NOT EXISTS idx_f56_tenant_created ON adv_notebook_web_clipper_f56 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_source_diff_alerts_f57 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_source_diff_alerts_f57 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_source_diff_alerts_f57 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_source_diff_alerts_f57 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_source_diff_alerts_f57 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_source_diff_alerts_f57 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_source_diff_alerts_f57 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_source_diff_alerts_f57 TYPE string;
@@ -32,8 +34,9 @@ DEFINE INDEX IF NOT EXISTS idx_f57_tenant_idem ON adv_notebook_source_diff_alert
 DEFINE INDEX IF NOT EXISTS idx_f57_tenant_created ON adv_notebook_source_diff_alerts_f57 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_mind_map_canvas_f58 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_mind_map_canvas_f58 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_mind_map_canvas_f58 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_mind_map_canvas_f58 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_mind_map_canvas_f58 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_mind_map_canvas_f58 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_mind_map_canvas_f58 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_mind_map_canvas_f58 TYPE string;
@@ -47,8 +50,9 @@ DEFINE INDEX IF NOT EXISTS idx_f58_tenant_idem ON adv_notebook_mind_map_canvas_f
 DEFINE INDEX IF NOT EXISTS idx_f58_tenant_created ON adv_notebook_mind_map_canvas_f58 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_extraction_tables_f59 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_extraction_tables_f59 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_extraction_tables_f59 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_extraction_tables_f59 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_extraction_tables_f59 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_extraction_tables_f59 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_extraction_tables_f59 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_extraction_tables_f59 TYPE string;
@@ -62,8 +66,9 @@ DEFINE INDEX IF NOT EXISTS idx_f59_tenant_idem ON adv_notebook_extraction_tables
 DEFINE INDEX IF NOT EXISTS idx_f59_tenant_created ON adv_notebook_extraction_tables_f59 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_fsrs_flashcards_f60 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_fsrs_flashcards_f60 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_fsrs_flashcards_f60 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_fsrs_flashcards_f60 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_fsrs_flashcards_f60 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_fsrs_flashcards_f60 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_fsrs_flashcards_f60 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_fsrs_flashcards_f60 TYPE string;

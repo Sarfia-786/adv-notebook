@@ -2,8 +2,9 @@
 -- optimistic locking version, and soft-delete deleted_at.
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_publication_export_f61 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_publication_export_f61 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_publication_export_f61 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_publication_export_f61 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_publication_export_f61 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_publication_export_f61 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_publication_export_f61 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_publication_export_f61 TYPE string;
@@ -17,8 +18,9 @@ DEFINE INDEX IF NOT EXISTS idx_f61_tenant_idem ON adv_notebook_publication_expor
 DEFINE INDEX IF NOT EXISTS idx_f61_tenant_created ON adv_notebook_publication_export_f61 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_executive_memo_f62 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_executive_memo_f62 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_executive_memo_f62 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_executive_memo_f62 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_executive_memo_f62 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_executive_memo_f62 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_executive_memo_f62 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_executive_memo_f62 TYPE string;
@@ -32,8 +34,9 @@ DEFINE INDEX IF NOT EXISTS idx_f62_tenant_idem ON adv_notebook_executive_memo_f6
 DEFINE INDEX IF NOT EXISTS idx_f62_tenant_created ON adv_notebook_executive_memo_f62 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_crdt_note_pins_f63 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_crdt_note_pins_f63 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_crdt_note_pins_f63 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_crdt_note_pins_f63 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_crdt_note_pins_f63 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_crdt_note_pins_f63 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_crdt_note_pins_f63 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_crdt_note_pins_f63 TYPE string;
@@ -47,8 +50,9 @@ DEFINE INDEX IF NOT EXISTS idx_f63_tenant_idem ON adv_notebook_crdt_note_pins_f6
 DEFINE INDEX IF NOT EXISTS idx_f63_tenant_created ON adv_notebook_crdt_note_pins_f63 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_source_rebac_acl_f64 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_source_rebac_acl_f64 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_source_rebac_acl_f64 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_source_rebac_acl_f64 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_source_rebac_acl_f64 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_source_rebac_acl_f64 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_source_rebac_acl_f64 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_source_rebac_acl_f64 TYPE string;
@@ -62,8 +66,9 @@ DEFINE INDEX IF NOT EXISTS idx_f64_tenant_idem ON adv_notebook_source_rebac_acl_
 DEFINE INDEX IF NOT EXISTS idx_f64_tenant_created ON adv_notebook_source_rebac_acl_f64 FIELDS tenant_id, created_at;
 
 DEFINE TABLE IF NOT EXISTS adv_notebook_research_microsites_f65 SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS id ON adv_notebook_research_microsites_f65 TYPE string;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_research_microsites_f65 TYPE string;
 DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_research_microsites_f65 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_research_microsites_f65 FIELDS tenant_id, run_id UNIQUE;
 DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_research_microsites_f65 TYPE string;
 DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_research_microsites_f65 TYPE string;
 DEFINE FIELD IF NOT EXISTS status ON adv_notebook_research_microsites_f65 TYPE string;
