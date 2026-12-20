@@ -1,0 +1,203 @@
+"""FastAPI router for R41-F52 (Cited Audio-to-Visual Slide Briefing Deck)."""
+
+from __future__ import annotations
+
+from typing import Any, Optional
+
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
+from fastapi.responses import StreamingResponse
+
+from api.auth_guard import NO_STORE_HEADERS, ProdAuthContext, require_prod_auth
+from core.prod_kernel import sanitize_internal_error
+from open_notebook.exceptions import OpenNotebookError
+from research.slide_briefing_decks.cited_audio_to_visual_slide_briefing_deck_schema import (
+    ALIAS_ROUTE,
+    CANONICAL_ROUTE,
+    FEATURE_ID,
+    SlideBriefingDeckCreateRequest,
+    SlideBriefingDeckListResponse,
+    SlideBriefingDeckRunResponse,
+    SlideBriefingDeckUpdateRequest,
+)
+from research.slide_briefing_decks.cited_audio_to_visual_slide_briefing_deck_service import (
+    get_slide_briefing_deck_service,
+)
+
+router = APIRouter(tags=["R41-F52 Slide Briefing Decks"])
+
+
+def _register_routes(prefix: str) -> None:
+    @router.post(prefix, response_model=SlideBriefingDeckRunResponse, status_code=201)
+    async def create_slide_deck(
+        payload: SlideBriefingDeckCreateRequest,
+        response: Response,
+        idempotency_key: str = Header(..., alias="Idempotency-Key"),
+        auth: ProdAuthContext = Depends(require_prod_auth(("editor", "admin"))),
+    ) -> SlideBriefingDeckRunResponse:
+        response.headers.update(NO_STORE_HEADERS)
+        try:
+            result, replayed = await get_slide_briefing_deck_service().create_deck(
+                tenant_id=auth.tenant_id,
+                idempotency_key=idempotency_key,
+                request=payload,
+            )
+            response.status_code = 200 if replayed else 201
+            return result
+        except OpenNotebookError:
+            raise
+        except Exception as exc:
+            raise HTTPException(
+                status_code=500,
+                detail=sanitize_internal_error(f"{FEATURE_ID}.create_slide_deck", exc),
+            ) from exc
+
+    @router.get(f"{prefix}/healthz")
+    async def slide_deck_healthz(
+        response: Response,
+        auth: ProdAuthContext = Depends(
+            require_prod_auth(("viewer", "editor", "admin"))
+        ),
+    ) -> dict[str, Any]:
+        response.headers.update(NO_STORE_HEADERS)
+        return await get_slide_briefing_deck_service().health_status(auth.tenant_id)
+
+    @router.get(prefix, response_model=SlideBriefingDeckListResponse)
+    async def list_slide_decks(
+        response: Response,
+        limit: int = Query(default=50, ge=1, le=200),
+        offset: int = Query(default=0, ge=0),
+        status: Optional[str] = Query(default=None),
+        auth: ProdAuthContext = Depends(
+            require_prod_auth(("viewer", "editor", "admin"))
+        ),
+    ) -> SlideBriefingDeckListResponse:
+        response.headers.update(NO_STORE_HEADERS)
+        try:
+            return await get_slide_briefing_deck_service().list_decks(
+                tenant_id=auth.tenant_id, limit=limit, offset=offset, status=status
+            )
+        except OpenNotebookError:
+            raise
+        except Exception as exc:
+            raise HTTPException(
+                status_code=500,
+                detail=sanitize_internal_error(f"{FEATURE_ID}.list_slide_decks", exc),
+            ) from exc
+
+    @router.get(f"{prefix}/{{run_id}}", response_model=SlideBriefingDeckRunResponse)
+    async def get_slide_deck(
+        run_id: str,
+        response: Response,
+        auth: ProdAuthContext = Depends(
+            require_prod_auth(("viewer", "editor", "admin"))
+        ),
+    ) -> SlideBriefingDeckRunResponse:
+        response.headers.update(NO_STORE_HEADERS)
+        try:
+            return await get_slide_briefing_deck_service().get_deck(
+                tenant_id=auth.tenant_id, run_id=run_id
+            )
+        except OpenNotebookError:
+            raise
+        except Exception as exc:
+            raise HTTPException(
+                status_code=500,
+                detail=sanitize_internal_error(f"{FEATURE_ID}.get_slide_deck", exc),
+            ) from exc
+
+    @router.get(f"{prefix}/{{run_id}}/download")
+    async def download_slide_deck(
+        run_id: str,
+        auth: ProdAuthContext = Depends(
+            require_prod_auth(("viewer", "editor", "admin"))
+        ),
+    ) -> Response:
+        try:
+            (
+                raw,
+                media_type,
+                filename,
+            ) = await get_slide_briefing_deck_service().download_deck_artifact(
+                tenant_id=auth.tenant_id, run_id=run_id
+            )
+            headers = dict(NO_STORE_HEADERS)
+            headers["Content-Disposition"] = f'attachment; filename="{filename}"'
+            return Response(content=raw, media_type=media_type, headers=headers)
+        except OpenNotebookError:
+            raise
+        except Exception as exc:
+            raise HTTPException(
+                status_code=500,
+                detail=sanitize_internal_error(
+                    f"{FEATURE_ID}.download_slide_deck", exc
+                ),
+            ) from exc
+
+    @router.patch(f"{prefix}/{{run_id}}", response_model=SlideBriefingDeckRunResponse)
+    async def update_slide_deck(
+        run_id: str,
+        payload: SlideBriefingDeckUpdateRequest,
+        response: Response,
+        auth: ProdAuthContext = Depends(require_prod_auth(("editor", "admin"))),
+    ) -> SlideBriefingDeckRunResponse:
+        response.headers.update(NO_STORE_HEADERS)
+        try:
+            return await get_slide_briefing_deck_service().update_deck(
+                tenant_id=auth.tenant_id, run_id=run_id, request=payload
+            )
+        except OpenNotebookError:
+            raise
+        except Exception as exc:
+            raise HTTPException(
+                status_code=500,
+                detail=sanitize_internal_error(f"{FEATURE_ID}.update_slide_deck", exc),
+            ) from exc
+
+    @router.delete(f"{prefix}/{{run_id}}")
+    async def delete_slide_deck(
+        run_id: str,
+        response: Response,
+        auth: ProdAuthContext = Depends(require_prod_auth(("editor", "admin"))),
+    ) -> dict[str, Any]:
+        response.headers.update(NO_STORE_HEADERS)
+        try:
+            return await get_slide_briefing_deck_service().delete_deck(
+                tenant_id=auth.tenant_id, run_id=run_id
+            )
+        except OpenNotebookError:
+            raise
+        except Exception as exc:
+            raise HTTPException(
+                status_code=500,
+                detail=sanitize_internal_error(f"{FEATURE_ID}.delete_slide_deck", exc),
+            ) from exc
+
+    @router.get(f"{prefix}/{{run_id}}/stream")
+    async def stream_slide_deck(
+        run_id: str,
+        auth: ProdAuthContext = Depends(
+            require_prod_auth(("viewer", "editor", "admin"))
+        ),
+    ) -> StreamingResponse:
+        try:
+            await get_slide_briefing_deck_service().get_deck(
+                tenant_id=auth.tenant_id, run_id=run_id
+            )
+            return StreamingResponse(
+                get_slide_briefing_deck_service().stream_events(
+                    tenant_id=auth.tenant_id, run_id=run_id
+                ),
+                media_type="text/event-stream",
+                headers=dict(NO_STORE_HEADERS),
+            )
+        except OpenNotebookError:
+            raise
+        except Exception as exc:
+            raise HTTPException(
+                status_code=500,
+                detail=sanitize_internal_error(f"{FEATURE_ID}.stream_slide_deck", exc),
+            ) from exc
+
+
+_register_routes(CANONICAL_ROUTE)
+_register_routes(ALIAS_ROUTE)
