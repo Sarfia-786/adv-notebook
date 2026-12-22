@@ -75,6 +75,35 @@ describe('Studio workspace', () => {
     expect(screen.getByRole('button', { name: 'Create Run' })).toBeDisabled()
   })
 
+  it('aborts manual requests when a workspace disconnects', async () => {
+    const route = engines[0].route
+    const pending: AbortSignal[] = []
+    let refreshing = false
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
+      if (url.endsWith('/catalog')) return Response.json({ routes: [route], can_write: false })
+      if (refreshing) {
+        const signal = init.signal
+        if (!signal) throw new Error('Missing workspace signal')
+        pending.push(signal)
+        return new Promise<Response>((_, reject) => {
+          signal.addEventListener('abort', () => reject(signal.reason), { once: true })
+        })
+      }
+      return Response.json({ items: [], total: 0 })
+    }))
+    render(<ProdStudioPage />)
+    signIn()
+    await screen.findByText('No runs recorded yet')
+    await screen.findByTestId('health-badge')
+    refreshing = true
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Probe' }))
+    expect(pending).toHaveLength(2)
+    expect(pending.every(signal => !signal.aborted)).toBe(true)
+    fireEvent.click(screen.getByText('studio.disconnect'))
+    expect(pending.every(signal => signal.aborted)).toBe(true)
+  })
+
   it.each([true, false])('only loads mounted routes with can_write=%s', async canWrite => {
     const route = engines[0].route
     const request = vi.fn(async (url: string) => {

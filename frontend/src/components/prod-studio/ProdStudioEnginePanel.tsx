@@ -200,7 +200,7 @@ export function ProdStudioEnginePanel({
   }, [])
 
   const probeHealth = useCallback(
-    async (engine: EngineConfig, signal?: AbortSignal) => {
+    async (engine: EngineConfig, signal?: AbortSignal): Promise<HealthProbeState> => {
       try {
         const response = await fetch(`${engine.route}/healthz`, {
           method: 'GET',
@@ -235,23 +235,21 @@ export function ProdStudioEnginePanel({
             reportedStatus === 'healthy' ||
             reportedStatus === 'ok')
 
-        if (signal?.aborted) return
-        setHealth({
+        return {
           status: isHealthy ? 'healthy' : 'degraded',
           httpStatus: response.status,
           detail,
           checkedAt: new Date().toLocaleTimeString(),
-        })
+        }
       } catch (err) {
         const message =
           err instanceof Error ? err.message : 'Network error probing healthz'
-        if (signal?.aborted) return
-        setHealth({
+        return {
           status: 'degraded',
           httpStatus: null,
           detail: message,
           checkedAt: new Date().toLocaleTimeString(),
-        })
+        }
       }
     },
     [getHeaders]
@@ -259,37 +257,51 @@ export function ProdStudioEnginePanel({
 
   const fetchRuns = useCallback(
     async (engine: EngineConfig, signal?: AbortSignal) => {
-      try {
-        const response = await fetch(engine.route, {
-          method: 'GET',
-          signal,
-          credentials: 'include',
-          headers: getHeaders({ Accept: 'application/json' }),
-          cache: 'no-store',
-        })
-
-        if (!response.ok) {
-          throw new Error(await extractErrorMessage(response))
-        }
-
-        const data: unknown = await response.json()
-        if (!signal?.aborted) setRuns(extractRunsFromResponse(data))
-      } catch (err) {
-        if (signal?.aborted) return
-        setRunsError(
-          err instanceof Error ? err.message : 'Failed to load engine runs.'
-        )
-      } finally {
-        if (!signal?.aborted) setIsLoadingRuns(false)
-      }
+      const response = await fetch(engine.route, {
+        method: 'GET',
+        signal,
+        credentials: 'include',
+        headers: getHeaders({ Accept: 'application/json' }),
+        cache: 'no-store',
+      })
+      if (!response.ok) throw new Error(await extractErrorMessage(response))
+      return extractRunsFromResponse(await response.json())
     },
     [getHeaders]
+  )
+
+  const workspaceSignal = useRef<AbortSignal | undefined>(undefined)
+
+  const loadRuns = useCallback(
+    (engine: EngineConfig, signal?: AbortSignal) =>
+      fetchRuns(engine, signal)
+        .then(data => {
+          if (!signal?.aborted) setRuns(data)
+        })
+        .catch((err: unknown) => {
+          if (signal?.aborted) return
+          setRunsError(
+            err instanceof Error ? err.message : 'Failed to load engine runs.'
+          )
+        })
+        .finally(() => {
+          if (!signal?.aborted) setIsLoadingRuns(false)
+        }),
+    [fetchRuns]
+  )
+
+  const loadHealth = useCallback(
+    (engine: EngineConfig, signal?: AbortSignal) =>
+      probeHealth(engine, signal).then(result => {
+        if (!signal?.aborted) setHealth(result)
+      }),
+    [probeHealth]
   )
 
   function refreshRuns(engine: EngineConfig) {
     setIsLoadingRuns(true)
     setRunsError(null)
-    return fetchRuns(engine)
+    return loadRuns(engine, workspaceSignal.current)
   }
 
   function refreshHealth(engine: EngineConfig) {
@@ -299,7 +311,7 @@ export function ProdStudioEnginePanel({
       detail: 'Checking healthz...',
       checkedAt: null,
     })
-    return probeHealth(engine)
+    return loadHealth(engine, workspaceSignal.current)
   }
 
   function selectEngine(id: string) {
@@ -325,10 +337,11 @@ export function ProdStudioEnginePanel({
   useEffect(() => {
     if (!activeEngine) return
     const controller = new AbortController()
-    void probeHealth(activeEngine, controller.signal)
-    void fetchRuns(activeEngine, controller.signal)
+    workspaceSignal.current = controller.signal
+    void loadHealth(activeEngine, controller.signal)
+    void loadRuns(activeEngine, controller.signal)
     return () => controller.abort()
-  }, [activeEngine, fetchRuns, probeHealth])
+  }, [activeEngine, loadRuns, loadHealth])
 
   useEffect(() => {
     return () => {
