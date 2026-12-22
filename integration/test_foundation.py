@@ -172,24 +172,25 @@ async def test_metered_replay_across_workers_never_changes_the_charge() -> None:
 
 @pytest.mark.asyncio
 async def test_cross_replica_budget_and_circuit_recovery() -> None:
-    async def request() -> int:
+    async def request(tenant: str) -> int:
         r = repository()
         r.rate_limiter = AdaptiveTokenBucket(2, 0)
-        r.rate_limiter.consume("limited")
+        r.rate_limiter.consume(tenant)
         try:
-            await r.get_by_idempotency_key("limited", "id")
+            await r.get_by_idempotency_key(tenant, "id")
             return 200
         except RateLimitError:
             return 429
 
-    assert sorted(await asyncio.gather(*(request() for _ in range(6)))) == [
-        200,
-        200,
-        429,
-        429,
-        429,
-        429,
-    ]
+    for index in range(8):
+        tenant = f"limited-{index}"
+        responses = await asyncio.gather(*(request(tenant) for _ in range(6)))
+        assert sorted(responses) == [200, 200, 429, 429, 429, 429]
+        assert await repo_query(
+            "SELECT tokens FROM type::thing('prod_policy', ['R41-F01', $tenant])",
+            {"tenant": tenant},
+        ) == [{"tokens": 0.0}]
+        assert await request(tenant) == 429
     assert await repository().list_by_tenant("independent") == []
     for _ in range(5):
         with pytest.raises(ServiceUnavailableError):

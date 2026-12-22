@@ -12,7 +12,7 @@ export CORS_ORIGINS=http://127.0.0.1:13001 NEXT_TELEMETRY_DISABLED=1
 export PYTHONPATH=.
 database=$(docker run --rm --detach --publish 127.0.0.1::8000 \
   surrealdb/surrealdb@sha256:e5d7387e3727bbe2f7cd6d869e48cd34777272258572ead37c9656b25f745723 \
-  start --user "$SURREAL_USER" --pass "$SURREAL_PASSWORD" memory)
+  start --user "$SURREAL_USER" --pass "$SURREAL_PASSWORD" rocksdb:/tmp/foundation.db)
 cleanup() {
   if [[ -n ${web_pid:-} ]]; then kill "$web_pid" || true; fi
   if [[ -n ${api_pid:-} ]]; then kill "$api_pid" || true; fi

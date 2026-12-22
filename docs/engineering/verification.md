@@ -46,7 +46,7 @@ uv run playwright install --with-deps chromium
 scripts/ci/verify-foundation.sh
 ```
 
-Set `CHROMIUM_PATH` to use a local Chromium installation. The script starts an in-memory SurrealDB on a random loopback port, runs migrations 1–45 up/down/up, verifies isolation, conflicts, usage, outages and revocation, then runs a production browser sign-in test. It replaces the local build in `frontend/.next` and stops the services it started. Run the script against a clean checkout. Run `uv run pytest tests/` and the frontend coverage and lint commands separately.
+Set `CHROMIUM_PATH` to use a local Chromium installation. The script starts a disposable RocksDB-backed SurrealDB on a random loopback port, matching the Compose storage engine, runs migrations 1–45 up/down/up, verifies isolation, conflicts, usage, outages and revocation, then runs a production browser sign-in test. Admission requires transactional write conflict detection across clients. Use the durable RocksDB configuration in Compose. The in-memory development engine exhibited lost concurrent updates in the two-token test. The script replaces the local build in `frontend/.next` and stops the services it started. Run the script against a clean checkout. Run `uv run pytest tests/` and the frontend coverage and lint commands separately.
 
 ### Studio deployment
 

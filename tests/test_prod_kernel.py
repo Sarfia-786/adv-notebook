@@ -107,6 +107,41 @@ async def test_retry_only_known_write_conflicts(
         assert query.await_count == 1
 
 
+@pytest.mark.asyncio
+async def test_debit_requires_explicit_receipt(monkeypatch: pytest.MonkeyPatch) -> None:
+    repo = SurrealStateRepository("feature", "test")
+    query = AsyncMock(return_value=[])
+    monkeypatch.setattr("core.prod_kernel.repo_query", query)
+    repo.rate_limiter.consume("tenant")
+    with pytest.raises(ServiceUnavailableError, match="Admission"):
+        await repo.get_by_idempotency_key("tenant", "request")
+    assert query.await_count == 1
+    assert query.await_args.args[1]["cost"] == 1
+
+
+@pytest.mark.asyncio
+async def test_retry_only_policy_creation_races(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repo = SurrealStateRepository("feature", "test")
+    duplicate = RuntimeError("Database record prod_policy:test already exists")
+    receipt = {
+        "opened": 0,
+        "failures": 0,
+        "limited": False,
+        "claimed": False,
+        "lease": 0,
+    }
+    query = AsyncMock(side_effect=[duplicate, [receipt], duplicate])
+    monkeypatch.setattr("core.prod_kernel.repo_query", query)
+    await repo._policy("tenant", "admit", cost=1)
+    assert query.await_count == 2
+    assert query.await_args_list[0] == query.await_args_list[1]
+    with pytest.raises(RuntimeError, match="already exists"):
+        await repo._query("CREATE feature", {}, 1000)
+    assert query.await_count == 3
+
+
 @pytest.mark.parametrize("cost", [0, -1, float("nan"), float("inf")])
 def test_invalid_charges(cost: float) -> None:
     with pytest.raises(InvalidInputError):

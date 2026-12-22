@@ -177,7 +177,7 @@ class CircuitState(str, Enum):
 
 
 # Each policy decision uses the database clock and one serializable update.
-# Empty results mean admission without failures or a recovery lease.
+# Every debit must return its admission decision.
 _POLICY_SQL = """
 BEGIN;
 LET $key = type::thing('prod_policy', [$scope, $tenant]);
@@ -201,9 +201,16 @@ LET $open = IF $trip THEN $now ELSE IF $reset THEN 0 ELSE $since END;
 LET $claim = $probe OR ($action = 'admit' AND $recovery AND !$limited);
 LET $stamp = IF $claim THEN $now ELSE $last END;
 IF $failed OR $reset OR $claim OR $debit > 0 {
-    UPSERT $key SET tokens = <float>($budget - $debit), last_ms = $now, failures = $next, opened_ms = $open, probe_ms = $stamp;
+    LET $state = {tokens: <float>($budget - $debit), last_ms: $now, failures: $next, opened_ms: $open, probe_ms: $stamp};
+    LET $written = IF $p = NONE THEN
+        (CREATE $key CONTENT $state)
+    ELSE
+        (UPDATE $key CONTENT $state WHERE last_ms = $p.last_ms AND tokens = $p.tokens
+            AND opened_ms = $p.opened_ms AND probe_ms = $p.probe_ms AND failures = $p.failures)
+    END;
+    IF array::len($written) != 1 { THROW 'Policy write conflict'; };
 };
-RETURN IF $open > 0 OR $limited OR $action != 'admit' OR array::len($next) > 0 THEN [{ opened: $open, failures: array::len($next), limited: $limited, claimed: $claim, lease: $stamp }] ELSE [] END;
+RETURN IF $cost > 0 OR $open > 0 OR $limited OR $action != 'admit' OR array::len($next) > 0 THEN [{ opened: $open, failures: array::len($next), limited: $limited, claimed: $claim, lease: $stamp }] ELSE [] END;
 COMMIT;
 """
 
@@ -435,13 +442,24 @@ class SurrealStateRepository:
                     raise DatabaseOperationError("Malformed result from shared storage")
                 return rows
             except RuntimeError as exc:
-                if attempt == self.max_retries or not any(
-                    word in str(exc).lower()
-                    for word in (
-                        "transaction was cancelled",
-                        "transaction was not successful",
-                        "can be retried",
-                        "write conflict",
+                message = str(exc).lower()
+                # Two clients can observe an absent bucket. Only retry this
+                # specific insert conflict, never duplicate business writes.
+                raced_creation = (
+                    sql == _POLICY_SQL
+                    and "prod_policy:" in message
+                    and "already exists" in message
+                )
+                if attempt == self.max_retries or not (
+                    raced_creation
+                    or any(
+                        word in message
+                        for word in (
+                            "transaction was cancelled",
+                            "transaction was not successful",
+                            "can be retried",
+                            "write conflict",
+                        )
                     )
                 ):
                     raise
@@ -470,9 +488,9 @@ class SurrealStateRepository:
                 },
                 self.connect_timeout_ms,
             )
-            # An empty list is the explicit healthy admission result in _POLICY_SQL.
+            # Only unmetered reads can receive an empty admission response.
             # Every other decision, including probes, must carry its state.
-            if not rows and action == "admit":
+            if not rows and action == "admit" and cost == 0:
                 healthy = CircuitSnapshot()
                 self._snapshot.set((tenant_id, healthy))
                 return healthy
