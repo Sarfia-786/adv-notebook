@@ -422,11 +422,27 @@ class SurrealStateRepository:
                 raw = await asyncio.wait_for(repo_query(sql, params), timeout_ms / 1000)
                 if not isinstance(raw, list):
                     raise DatabaseOperationError("Invalid result from shared storage")
-                return _extract_rows(raw)
+                rows = _extract_rows(raw)
+                if (
+                    raw
+                    and not rows
+                    and not (
+                        len(raw) == 1
+                        and isinstance(raw[0], dict)
+                        and raw[0].get("result") == []
+                    )
+                ):
+                    raise DatabaseOperationError("Malformed result from shared storage")
+                return rows
             except RuntimeError as exc:
                 if attempt == self.max_retries or not any(
                     word in str(exc).lower()
-                    for word in ("transaction", "can be retried", "write conflict")
+                    for word in (
+                        "transaction was cancelled",
+                        "transaction was not successful",
+                        "can be retried",
+                        "write conflict",
+                    )
                 ):
                     raise
                 await asyncio.sleep(random.uniform(0.005, 0.025) * (attempt + 1))
@@ -454,10 +470,27 @@ class SurrealStateRepository:
                 },
                 self.connect_timeout_ms,
             )
+            # An empty list is the explicit healthy admission result in _POLICY_SQL.
+            # Every other decision, including probes, must carry its state.
+            if not rows and action == "admit":
+                healthy = CircuitSnapshot()
+                self._snapshot.set((tenant_id, healthy))
+                return healthy
+            if len(rows) != 1:
+                raise DatabaseOperationError("Expected one admission decision")
+            row = rows[0]
+            if not (
+                type(row.get("limited")) is bool
+                and type(row.get("claimed")) is bool
+                and all(
+                    type(row.get(key)) is int and row[key] >= 0
+                    for key in ("opened", "failures", "lease")
+                )
+            ):
+                raise DatabaseOperationError("Invalid admission decision")
         except Exception as exc:
             self._snapshot.set((tenant_id, CircuitSnapshot(CircuitState.OPEN)))
             raise ServiceUnavailableError("Admission service unavailable") from exc
-        row = rows[0] if rows else {}
         state = CircuitState.CLOSED
         if row.get("opened"):
             state = CircuitState.HALF_OPEN if row.get("claimed") else CircuitState.OPEN
@@ -665,6 +698,16 @@ class SurrealStateRepository:
         )
         if not prior or prior.request_fingerprint != record.request_fingerprint:
             raise ConflictError("Conflicting or retired idempotency key or run ID")
+        if usage_units is not None:
+            # A retry can have a newly generated run ID. Only the winning
+            # transaction may bind the charge, never backfill it on replay.
+            usage = await self._usage_for_key(record.tenant_id, record.idempotency_key)
+            if (
+                not usage
+                or usage["run_id"] != prior.id
+                or usage["units"] != usage_units
+            ):
+                raise ConflictError("Replay does not match the original charge")
         return prior
 
     async def update_with_optimistic_lock(
@@ -769,6 +812,21 @@ class SurrealStateRepository:
             "recorded_at": utc_now_iso(),
         }
 
+    async def _usage_for_key(
+        self, tenant_id: str, idempotency_key: str
+    ) -> dict[str, Any] | None:
+        rows = await self._execute_query(
+            tenant_id,
+            "SELECT * FROM prod_usage_ledger WHERE tenant_id=$tenant_id "
+            "AND feature_id=$feature_id AND idempotency_key=$idempotency_key LIMIT 1",
+            {
+                "tenant_id": tenant_id,
+                "feature_id": self.feature_id,
+                "idempotency_key": idempotency_key,
+            },
+        )
+        return rows[0] if rows else None
+
     async def record_immutable_usage(
         self, *, tenant_id: str, run_id: str, units: int, idempotency_key: str
     ) -> dict[str, Any]:
@@ -776,16 +834,13 @@ class SurrealStateRepository:
         rows = await self._execute_query(
             tenant_id, "INSERT IGNORE INTO prod_usage_ledger $entry", {"entry": entry}
         )
-        if not rows:
-            rows = await self._execute_query(
-                tenant_id,
-                "SELECT * FROM prod_usage_ledger WHERE tenant_id=$tenant_id AND feature_id=$feature_id AND idempotency_key=$idempotency_key LIMIT 1",
-                entry,
-            )
-        if not rows:
+        saved = (
+            rows[0] if rows else await self._usage_for_key(tenant_id, idempotency_key)
+        )
+        if not saved:
             raise ServiceUnavailableError("Usage entry was not persisted")
-        if rows[0]["run_id"] != run_id or rows[0]["units"] != units:
+        if saved["run_id"] != run_id or saved["units"] != units:
             raise ConflictError(
                 "Usage key already bound to a different run or quantity"
             )
-        return rows[0]
+        return saved

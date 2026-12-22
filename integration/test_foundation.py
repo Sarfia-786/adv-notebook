@@ -153,6 +153,24 @@ async def test_key_replay_race_updates_cascade_and_immutable_usage() -> None:
 
 
 @pytest.mark.asyncio
+async def test_metered_replay_across_workers_never_changes_the_charge() -> None:
+    first, retry = repository(), repository()
+    original = await first.create(record("paid"), usage_units=2)
+    assert await retry.create(record("paid", "other"), usage_units=2) == original
+    with pytest.raises(ConflictError, match="charge"):
+        await retry.create(record("paid", "another"), usage_units=3)
+    free = await first.create(record("free"))
+    with pytest.raises(ConflictError, match="charge"):
+        await retry.create(record("free"), usage_units=2)
+    query = "SELECT run_id, units FROM prod_usage_ledger WHERE tenant_id=$tenant"
+    assert await repo_query(query, {"tenant": "paid"}) == [
+        {"run_id": original.id, "units": 2}
+    ]
+    assert await repo_query(query, {"tenant": "free"}) == []
+    assert await first.get_by_id("free", free.id) == free
+
+
+@pytest.mark.asyncio
 async def test_cross_replica_budget_and_circuit_recovery() -> None:
     async def request() -> int:
         r = repository()

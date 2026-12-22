@@ -53,6 +53,28 @@ describe('Studio workspace', () => {
     expect(screen.getByLabelText('studio.credential')).toHaveValue('')
   })
 
+  it('recovers the run list and health probe after an outage', async () => {
+    const route = engines[0].route
+    let available = false
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (url.endsWith('/catalog')) return Response.json({ routes: [route], can_write: false })
+      if (!available) return Response.json({ detail: 'Storage unavailable' }, { status: 503 })
+      if (url.endsWith('/healthz')) return Response.json({ status: 'healthy' })
+      return Response.json({ items: [], total: 0 })
+    }))
+    render(<ProdStudioPage />)
+    signIn()
+    expect(await screen.findByText(/HTTP 503: Storage unavailable/)).toBeVisible()
+    expect(await screen.findByTestId('health-badge')).toHaveTextContent('degraded')
+    available = true
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Probe' }))
+    expect(await screen.findByText('No runs recorded yet')).toBeVisible()
+    expect(screen.queryByText(/HTTP 503/)).toBeNull()
+    expect(screen.getByTestId('health-badge')).toHaveTextContent('healthy')
+    expect(screen.getByRole('button', { name: 'Create Run' })).toBeDisabled()
+  })
+
   it.each([true, false])('only loads mounted routes with can_write=%s', async canWrite => {
     const route = engines[0].route
     const request = vi.fn(async (url: string) => {

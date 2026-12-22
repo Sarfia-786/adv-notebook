@@ -37,7 +37,7 @@ node scripts/ci/verify-pr-evidence.mjs \
 
 ### Reproduce the live gate locally
 
-From the repository root, install Docker, uv and Node 22. Use free loopback ports 15055 and 13001. Run the following commands.
+From the repository root, install Docker, uv and Node 22.22.2 or newer in the 22.x line. The frontend test environment also supports Node 24.15+ on 24.x and Node 26+. Use free loopback ports 15055 and 13001. Run the following commands.
 
 ```bash
 uv sync --frozen
@@ -55,6 +55,8 @@ Take a backup before deploying. Upgrade from main at migration 28 or start with 
 Use a unique `OPEN_NOTEBOOK_ENCRYPTION_KEY` and explicit `CORS_ORIGINS`. Rotate via `OPEN_NOTEBOOK_ENCRYPTION_KEY_PREVIOUS` for the existing session lifetime, then remove the old key. Provision a `prod_tenant_membership` and an independently generated high-entropy API key. Store only its SHA-256 lookup digest under `prod_api_key` with the matching tenant and actor and minimum roles. Revoke the row or await `revoke_session_jti` for a signed session. No credentials belong in a URL. Open `/prod-studio` and connect. A clean Foundation installation has no optional modules.
 
 Leave `ALLOW_DEGRADED_FALLBACK=false` in production. Use `create(record, usage_units=units)` to commit charges and records together. Check the saved run before redispatching any external operation. The [storage decision](../7-DEVELOPMENT/decisions/ADR-015-studio-state.md) describes the shared limits.
+
+When retrying a paid operation, reuse the same tenant, feature, key, request fingerprint and quantity. A generated run ID may differ. The original run wins and the ledger stays unchanged. A missing or mismatched charge causes a conflict. Reconcile the saved state before retrying any operation with an uncertain commit outcome. A malformed admission decision makes strict reads and writes unavailable. Check database health before retrying. These changes require no new migration or environment variable.
 
 ## 2. 4-Layer 100% Production Completion Checklist
 

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Studio** clears the error state when retrying a failed list or health check. Updated frontend dependencies to address npm advisories. The test environment now requires Node 22.22.2+, 24.15+ on 24.x or 26+.
+- **Studio metering** now checks the original run and quantity on paid retries. A retry cannot change or add a charge. Malformed admission decisions block access, and ambiguous transaction failures no longer trigger an automatic retry.
+
 ### Added
 
 - **Studio** now discovers installed feature routes after sign-in, respects workspace permissions and keeps credentials in memory. A standalone Foundation install shows an empty catalog until a feature is installed.

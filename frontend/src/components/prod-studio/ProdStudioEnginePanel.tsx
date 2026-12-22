@@ -201,13 +201,6 @@ export function ProdStudioEnginePanel({
 
   const probeHealth = useCallback(
     async (engine: EngineConfig, signal?: AbortSignal) => {
-      if (!signal) setHealth({
-        status: 'loading',
-        httpStatus: null,
-        detail: 'Checking healthz...',
-        checkedAt: null,
-      })
-
       try {
         const response = await fetch(`${engine.route}/healthz`, {
           method: 'GET',
@@ -266,10 +259,6 @@ export function ProdStudioEnginePanel({
 
   const fetchRuns = useCallback(
     async (engine: EngineConfig, signal?: AbortSignal) => {
-      if (!signal) {
-        setIsLoadingRuns(true)
-        setRunsError(null)
-      }
       try {
         const response = await fetch(engine.route, {
           method: 'GET',
@@ -296,6 +285,22 @@ export function ProdStudioEnginePanel({
     },
     [getHeaders]
   )
+
+  function refreshRuns(engine: EngineConfig) {
+    setIsLoadingRuns(true)
+    setRunsError(null)
+    return fetchRuns(engine)
+  }
+
+  function refreshHealth(engine: EngineConfig) {
+    setHealth({
+      status: 'loading',
+      httpStatus: null,
+      detail: 'Checking healthz...',
+      checkedAt: null,
+    })
+    return probeHealth(engine)
+  }
 
   function selectEngine(id: string) {
     setIsLoadingRuns(true)
@@ -411,7 +416,7 @@ export function ProdStudioEnginePanel({
           : 'Run created successfully.'
       )
       setIdempotencyKey(generateIdempotencyKey(activeEngine.id))
-      await fetchRuns(activeEngine)
+      await refreshRuns(activeEngine)
     } catch (err) {
       setCreateError(
         err instanceof Error ? err.message : 'Failed to create run.'
@@ -499,7 +504,7 @@ export function ProdStudioEnginePanel({
           : `Updated run ${editingRun.id}.`,
       })
       setEditingRun(null)
-      await fetchRuns(activeEngine)
+      await refreshRuns(activeEngine)
     } catch (err) {
       setMutationFeedback({
         type: 'error',
@@ -539,7 +544,7 @@ export function ProdStudioEnginePanel({
       if (streamRunId === run.id) {
         stopStream()
       }
-      await fetchRuns(activeEngine)
+      await refreshRuns(activeEngine)
     } catch (err) {
       setMutationFeedback({
         type: 'error',
@@ -696,7 +701,7 @@ export function ProdStudioEnginePanel({
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => void probeHealth(activeEngine)}
+                onClick={() => void refreshHealth(activeEngine)}
                 disabled={health.status === 'loading'}
               >
                 <Activity className="h-3.5 w-3.5" />
@@ -907,7 +912,7 @@ export function ProdStudioEnginePanel({
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => void fetchRuns(engine)}
+                    onClick={() => void refreshRuns(engine)}
                     disabled={isLoadingRuns}
                   >
                     <RefreshCw

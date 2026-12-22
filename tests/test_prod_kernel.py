@@ -1,5 +1,6 @@
 import asyncio
 import json
+from unittest.mock import AsyncMock
 
 import pytest
 from fastapi import FastAPI
@@ -20,6 +21,90 @@ from open_notebook.exceptions import (
     InvalidInputError,
     ServiceUnavailableError,
 )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "ledger",
+    [
+        [],
+        [{"run_id": "saved", "units": 4}],
+        [{"run_id": "unrelated", "units": 3}],
+    ],
+)
+async def test_metered_replay_requires_original_charge(
+    monkeypatch: pytest.MonkeyPatch, ledger: list[dict[str, object]]
+) -> None:
+    repository = SurrealStateRepository("feature", "test")
+    request = PersistedFeatureRecord(
+        tenant_id="a",
+        id="retry",
+        idempotency_key="request",
+        request_fingerprint="one",
+        status="new",
+        payload_json="{}",
+        audit_checksum="digest",
+    )
+    saved = {**request.model_dump(), "run_id": "saved"}
+    execute = AsyncMock(side_effect=[[], [saved], ledger])
+    monkeypatch.setattr(repository, "_execute_query", execute)
+    with pytest.raises(ConflictError, match="charge"):
+        await repository.create(request, usage_units=3)
+    assert execute.await_count == 3
+    tenant, query, bindings = execute.await_args_list[-1].args
+    assert tenant == "a"
+    assert query.startswith("SELECT ")
+    assert bindings == {
+        "tenant_id": "a",
+        "feature_id": "test",
+        "idempotency_key": "request",
+    }
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("decision", [[{}], [{"limited": "false"}], [{}, {}]])
+async def test_invalid_admission_response_stops_before_data_access(
+    monkeypatch: pytest.MonkeyPatch, decision: list[dict[str, object]]
+) -> None:
+    repo = SurrealStateRepository("feature", "test")
+    query = AsyncMock(return_value=decision)
+    monkeypatch.setattr(repo, "_query", query)
+    with pytest.raises(ServiceUnavailableError, match="Admission"):
+        await repo.list_by_tenant("tenant")
+    assert query.await_count == 1
+    assert "tenant" in repo.degraded_tenants
+
+
+@pytest.mark.asyncio
+async def test_empty_probe_and_malformed_query_are_unavailable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repo = SurrealStateRepository("feature", "test")
+    query = AsyncMock(side_effect=[[], ["unexpected"]])
+    monkeypatch.setattr("core.prod_kernel.repo_query", query)
+    with pytest.raises(ServiceUnavailableError, match="Admission"):
+        await repo.probe_healthz("tenant")
+    with pytest.raises(ServiceUnavailableError, match="Admission"):
+        await repo.list_by_tenant("tenant")
+    assert query.await_count == 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("retriable", [True, False])
+async def test_retry_only_known_write_conflicts(
+    monkeypatch: pytest.MonkeyPatch, retriable: bool
+) -> None:
+    repo = SurrealStateRepository("feature", "test")
+    reason = "Write conflict" if retriable else "Lost transaction acknowledgement"
+    query = AsyncMock(side_effect=[RuntimeError(reason), [{"ok": True}]])
+    monkeypatch.setattr("core.prod_kernel.repo_query", query)
+    if retriable:
+        assert await repo._query("CREATE feature", {}, 1000) == [{"ok": True}]
+        assert query.await_count == 2
+    else:
+        with pytest.raises(RuntimeError, match=reason):
+            await repo._query("CREATE feature", {}, 1000)
+        assert query.await_count == 1
 
 
 @pytest.mark.parametrize("cost", [0, -1, float("nan"), float("inf")])
