@@ -1,0 +1,63 @@
+"""Zero-Friction Importer & Interactive Templates (`R41-F19`) package."""
+
+from ux.onboarding.zero_friction_importer_interactive_templates_adapter import (
+    INTERACTIVE_TEMPLATE_CATALOG,
+    ONBOARDING_STAGES,
+    STAGE_ORDER,
+    OnboardingImporterRepository,
+    compute_import_manifest_checksum,
+    compute_progress_pct,
+    get_template_spec,
+    list_template_catalog,
+    next_stage_for,
+    normalize_completed_steps,
+    validate_import_source_url,
+    validate_stage_transition,
+)
+from ux.onboarding.zero_friction_importer_interactive_templates_schema import (
+    ALIAS_ROUTE,
+    CANONICAL_ROUTE,
+    CONTRACT_VERSION,
+    ENTITY_TABLE,
+    EVENT_TYPE,
+    FEATURE_ID,
+    TABLE_NAME,
+    OnboardingCreateRequest,
+    OnboardingListResponse,
+    OnboardingRunResponse,
+    OnboardingUpdateRequest,
+)
+from ux.onboarding.zero_friction_importer_interactive_templates_service import (
+    OnboardingImporterService,
+    get_onboarding_service,
+    reset_onboarding_service,
+)
+
+__all__ = [
+    "ALIAS_ROUTE",
+    "CANONICAL_ROUTE",
+    "CONTRACT_VERSION",
+    "ENTITY_TABLE",
+    "EVENT_TYPE",
+    "FEATURE_ID",
+    "INTERACTIVE_TEMPLATE_CATALOG",
+    "ONBOARDING_STAGES",
+    "STAGE_ORDER",
+    "TABLE_NAME",
+    "OnboardingCreateRequest",
+    "OnboardingImporterRepository",
+    "OnboardingImporterService",
+    "OnboardingListResponse",
+    "OnboardingRunResponse",
+    "OnboardingUpdateRequest",
+    "compute_import_manifest_checksum",
+    "compute_progress_pct",
+    "get_onboarding_service",
+    "get_template_spec",
+    "list_template_catalog",
+    "next_stage_for",
+    "normalize_completed_steps",
+    "reset_onboarding_service",
+    "validate_import_source_url",
+    "validate_stage_transition",
+]
