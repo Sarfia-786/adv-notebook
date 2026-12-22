@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { useQueries } from '@tanstack/react-query'
 
@@ -43,11 +43,16 @@ interface GeneratePodcastDialogProps {
   onOpenChange: (open: boolean) => void
 }
 
-export function GeneratePodcastDialog({ open, onOpenChange }: GeneratePodcastDialogProps) {
+export function GeneratePodcastDialog(props: GeneratePodcastDialogProps) {
+  if (!props.open) return null
+  return <GeneratePodcastDialogContent {...props} />
+}
+
+function GeneratePodcastDialogContent({ open, onOpenChange }: GeneratePodcastDialogProps) {
   const { t } = useTranslation()
   const { toast } = useToast()
   const [expandedNotebooks, setExpandedNotebooks] = useState<string[]>([])
-  const [selections, setSelections] = useState<Record<string, NotebookSelection>>({})
+  const [overrides, setSelections] = useState<Record<string, NotebookSelection>>({})
   const [episodeProfileId, setEpisodeProfileId] = useState<string>('')
   const [episodeName, setEpisodeName] = useState('')
   const [instructions, setInstructions] = useState('')
@@ -76,7 +81,7 @@ export function GeneratePodcastDialog({ open, onOpenChange }: GeneratePodcastDia
       queryFn: () => sourcesApi.list({ notebook_id: notebook.id }),
       enabled:
         open &&
-        (expandedNotebooks.includes(notebook.id) || hasSelections(selections[notebook.id])),
+        (expandedNotebooks.includes(notebook.id) || hasSelections(overrides[notebook.id])),
     })),
   })
 
@@ -86,7 +91,7 @@ export function GeneratePodcastDialog({ open, onOpenChange }: GeneratePodcastDia
       queryFn: () => notesApi.list({ notebook_id: notebook.id }),
       enabled:
         open &&
-        (expandedNotebooks.includes(notebook.id) || hasSelections(selections[notebook.id])),
+        (expandedNotebooks.includes(notebook.id) || hasSelections(overrides[notebook.id])),
     })),
   })
 
@@ -106,12 +111,6 @@ export function GeneratePodcastDialog({ open, onOpenChange }: GeneratePodcastDia
     return map
   }, [notebooks, notesQueries])
 
-  // Stable key for fetching state - only changes when actual fetching states change
-  const fetchingKey = useMemo(
-    () => sourcesQueries.map((q) => q.isFetching ? '1' : '0').join(''),
-    [sourcesQueries]
-  )
-
   // Stable set of notebook IDs that are currently fetching sources
   const fetchingNotebookIds = useMemo(() => {
     const ids = new Set<string>()
@@ -121,69 +120,30 @@ export function GeneratePodcastDialog({ open, onOpenChange }: GeneratePodcastDia
       }
     })
     return ids
-  }, [notebooks, fetchingKey])
+  }, [notebooks, sourcesQueries])
 
-  // Create a stable key based on actual data to prevent effect running on every render
-  // Only changes when actual source/note IDs change, not on every useQueries reference change
-  const dataKey = useMemo(() => {
-    const sourceIds = sourcesQueries
-      .map((q) => q.data?.map((s) => s.id)?.join(',') ?? '')
-      .join('|')
-    const noteIds = notesQueries
-      .map((q) => q.data?.map((n) => n.id)?.join(',') ?? '')
-      .join('|')
-    return `${sourceIds}::${noteIds}`
-  }, [sourcesQueries, notesQueries])
-
-  // Initialise selection defaults when content loads
-  // Using dataKey instead of sourcesQueries/notesQueries to prevent running on every render
-  useEffect(() => {
-    if (!open) {
-      return
+  // Include new content by default, while preserving explicit choices.
+  const selections = useMemo(() => {
+    const selections: Record<string, NotebookSelection> = {}
+    for (const { id } of notebooks) {
+      const sources = sourcesByNotebook[id] ?? []
+      const notes = notesByNotebook[id] ?? []
+      if (!sources.length && !notes.length) continue
+      selections[id] = {
+        sources: Object.fromEntries(sources.map(source => [
+          source.id, overrides[id]?.sources[source.id] ?? getSourceDefaultMode(source),
+        ])),
+        notes: Object.fromEntries(notes.map(note => [
+          note.id, overrides[id]?.notes[note.id] ?? 'full',
+        ])),
+      }
     }
-
-    setSelections((prev) => {
-      let changed = false
-      const next = { ...prev }
-
-      notebooks.forEach((notebook, index) => {
-        const sources = sourcesQueries[index]?.data
-        const notes = notesQueries[index]?.data
-
-        if (!sources && !notes) {
-          return
-        }
-
-        if (!next[notebook.id]) {
-          next[notebook.id] = { sources: {}, notes: {} }
-          changed = true
-        }
-
-        if (sources) {
-          const currentSources = next[notebook.id].sources
-          sources.forEach((source) => {
-            if (!(source.id in currentSources)) {
-              currentSources[source.id] = getSourceDefaultMode(source)
-              changed = true
-            }
-          })
-        }
-
-        if (notes) {
-          const currentNotes = next[notebook.id].notes
-          notes.forEach((note) => {
-            if (!(note.id in currentNotes)) {
-              currentNotes[note.id] = 'full'
-              changed = true
-            }
-          })
-        }
-      })
-
-      return changed ? next : prev
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, notebooks, dataKey])
+    return selections
+  }, [notebooks, overrides, sourcesByNotebook, notesByNotebook])
+  // Query result arrays can change identity on each render. Debounce only
+  // when the actual context sent to the API changes.
+  const configs = selectionsToContextConfigs(selections)
+  const configKey = JSON.stringify(configs)
 
   const resetState = useCallback(() => {
     setExpandedNotebooks([])
@@ -195,31 +155,16 @@ export function GeneratePodcastDialog({ open, onOpenChange }: GeneratePodcastDia
     setCharCount(0)
   }, [])
 
-  useEffect(() => {
-    if (!open) {
-      resetState()
-    }
-  }, [open, resetState])
-
-  // Generation counter: any newer effect run invalidates in-flight count requests,
-  // so a slow, stale response can never overwrite a fresher one.
-  const countRequestIdRef = useRef(0)
-
   // Update token/char counts when selections change (debounced + stale-guarded)
   useEffect(() => {
-    const requestId = ++countRequestIdRef.current
+    let active = true
 
     if (!open) {
       return
     }
 
-    const configs = selectionsToContextConfigs(selections)
-
-    if (configs.length === 0) {
-      setTokenCount(0)
-      setCharCount(0)
-      return
-    }
+    const requests: ReturnType<typeof selectionsToContextConfigs> = JSON.parse(configKey)
+    if (!requests.length) return
 
     const timer = setTimeout(async () => {
       try {
@@ -227,13 +172,13 @@ export function GeneratePodcastDialog({ open, onOpenChange }: GeneratePodcastDia
         let totalChars = 0
 
         // Build context for each notebook and sum up counts
-        for (const { notebookId, contextConfig } of configs) {
+        for (const { notebookId, contextConfig } of requests) {
           const response = await chatApi.buildContext({
             notebook_id: notebookId,
             context_config: contextConfig,
           })
 
-          if (requestId !== countRequestIdRef.current) {
+          if (!active) {
             return
           }
 
@@ -244,15 +189,18 @@ export function GeneratePodcastDialog({ open, onOpenChange }: GeneratePodcastDia
         setTokenCount(totalTokens)
         setCharCount(totalChars)
       } catch (error) {
-        if (requestId === countRequestIdRef.current) {
+        if (active) {
           console.error('Error updating context counts:', error)
           // Don't reset counts on error, keep previous values
         }
       }
     }, TOKEN_COUNT_DEBOUNCE_MS)
 
-    return () => clearTimeout(timer)
-  }, [open, selections])
+    return () => {
+      clearTimeout(timer)
+      active = false
+    }
+  }, [open, configKey])
 
   const selectedEpisodeProfile = useMemo(() => {
     if (!episodeProfileId) {
@@ -491,8 +439,8 @@ export function GeneratePodcastDialog({ open, onOpenChange }: GeneratePodcastDia
             notebooks={notebooks}
             isLoading={notebooksQuery.isLoading}
             selectedNotebookSummaries={selectedNotebookSummaries}
-            tokenCount={tokenCount}
-            charCount={charCount}
+            tokenCount={configs.length ? tokenCount : 0}
+            charCount={configs.length ? charCount : 0}
             expandedNotebooks={expandedNotebooks}
             setExpandedNotebooks={setExpandedNotebooks}
             selections={selections}

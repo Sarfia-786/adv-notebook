@@ -1,0 +1,7 @@
+-- Migration 39 down: remove Batch 10 (R41-F46..R41-F50) tables.
+
+REMOVE TABLE IF EXISTS adv_notebook_interactive_podcast_f50;
+REMOVE TABLE IF EXISTS adv_notebook_audio_script_studio_f49;
+REMOVE TABLE IF EXISTS adv_notebook_zero_parametric_audit_f48;
+REMOVE TABLE IF EXISTS adv_notebook_contradiction_matrix_f47;
+REMOVE TABLE IF EXISTS adv_notebook_media_timestamps_f46;

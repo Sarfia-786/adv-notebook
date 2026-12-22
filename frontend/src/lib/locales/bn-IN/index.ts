@@ -1,6 +1,18 @@
 import type { TranslationShape } from '../en-US';
 
 export const bnIN = {
+  studio: {
+    title: "Prod Studio",
+    credential: "API কী বা Bearer টোকেন",
+    hint: "বর্তমান সেশন ব্যবহার করতে খালি রাখুন। সংযোগ বিচ্ছিন্ন না হওয়া পর্যন্ত এই ট্যাবে পরিচয়পত্র থাকবে।",
+    connect: "সংযোগ করুন",
+    disconnect: "সংযোগ বিচ্ছিন্ন করুন",
+    empty: "এখনও কোনো মডিউল ইনস্টল করা হয়নি।",
+    denied: "প্রবেশাধিকার নেই। পরিচয়পত্র ও কর্মক্ষেত্রের সদস্যপদ যাচাই করুন।",
+    error: "Studio উপলব্ধ নেই। আবার চেষ্টা করুন।",
+    feature: "মডিউল",
+    readOnly: "শুধু পড়ার জন্য",
+  },
   common: {
     search: "অনুসন্ধান...",
     create: "নতুন",

@@ -1,6 +1,18 @@
 import type { TranslationShape } from '../en-US';
 
 export const zhTW = {
+  studio: {
+    title: "Prod Studio",
+    credential: "API 金鑰或 Bearer 權杖",
+    hint: "留空以使用目前的工作階段。憑證僅保留在此分頁，直到中斷連線。",
+    connect: "連線",
+    disconnect: "中斷連線",
+    empty: "尚未安裝功能模組。",
+    denied: "拒絕存取。請檢查憑證及工作區成員資格。",
+    error: "Studio 暫時無法使用，請重試。",
+    feature: "功能",
+    readOnly: "唯讀",
+  },
   common: {
     search: "搜尋...",
     create: "新增",

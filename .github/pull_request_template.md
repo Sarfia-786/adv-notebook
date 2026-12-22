@@ -1,112 +1,68 @@
-## Description
+<!--
+Draft PR Note:
+If this work is still in progress or any item in the 4-layer checklist / verification commands below is incomplete, open this PR as a **Draft PR** until all evidence and checks are green.
+-->
 
-<!-- Provide a clear and concise description of what this PR does -->
+## Tracker Reference
 
-## Related Issue
+> **Master Tracker Safety Rule:** NEVER use `Closes #4`, `Fixes #4`, `Closes #5`, or `Fixes #5`. Always use a non-closing reference (`Part of #4 (...)` or `Part of #5 (...)`).
 
-<!-- Non-trivial PRs (features, architecture changes) must link an approved Issue.
-     Small obvious fixes (typo, docs, tiny bug) don't need one — write "N/A (small fix)" below.
-     Sizeable change without an approved Issue? Mark this PR as draft. Start a Discussion for an
-     idea/feature or open an Issue for a reproducible bug, then wait for the work to be approved. -->
+- `Part of #<4 or 5> (<feature or slice description>)`
 
-Fixes #<!-- issue number, or "N/A (small fix)" -->
+## Summary
 
-## Type of Change
+<!-- Briefly describe what changed and why. -->
 
-<!-- Mark the relevant option with an "x" -->
+## Acceptance Evidence
 
-- [ ] Bug fix (non-breaking change that fixes an issue)
-- [ ] New feature (non-breaking change that adds functionality)
-- [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
-- [ ] Documentation update
-- [ ] Code refactoring (no functional changes)
-- [ ] Performance improvement
-- [ ] Test coverage improvement
+| Requirement / Layer | Implementation File(s) | Verification Test(s) | Status |
+| :--- | :--- | :--- | :--- |
+| Layer 1: SurrealDB `SCHEMAFULL` migration + async repo | `open_notebook/database/migrations/...` | `tests/...` | Pending / Verified |
+| Layer 2: Real crypto, tenant isolation, idempotency, locking, ledger, DAG/SSE | `open_notebook/...` | `tests/...` | Pending / Verified |
+| Layer 3: Fail-closed `api/auth_guard.py`, Pydantic v2 router + slug alias, `no-store` | `api/...` | `tests/...` | Pending / Verified |
+| Layer 4: Mounted UI (`prod-studio/page.tsx`) + positive/negative tests | `frontend/src/app/(dashboard)/prod-studio/page.tsx` | `tests/...` | Pending / Verified |
 
-## How Has This Been Tested?
+## Before-Fix / Negative-Case Proof
 
-<!-- Describe the tests you ran and/or how you verified your changes work -->
+<!--
+Document the concrete failure mode or negative security/invariant cases verified by automated tests:
+- Unauthenticated request returns 401
+- Cross-tenant access returns 403/404
+- Spoofed x-tenant-id / x-actor-id / x-actor-roles / x-actor-permissions headers rejected
+- Stale expected_version returns 409
+- DELETE does not refund prod_usage_ledger
+- Default/unset OPEN_NOTEBOOK_ENCRYPTION_KEY fails closed
+-->
 
-- [ ] Tested locally with Docker
-- [ ] Tested locally with development setup
-- [ ] Added new unit tests
-- [ ] Existing tests pass (`uv run pytest tests/`, and `npm run test` in `frontend/` if the frontend changed)
-- [ ] Manual testing performed (describe below)
+## Exact Commands & Results
 
-**Test Details:**
-<!-- Describe your testing approach -->
+```bash
+ruff check .
+# Output / exit code:
 
-## Design Alignment
+ruff format --check
+# Output / exit code:
 
-<!-- This section helps ensure your PR aligns with our project vision -->
+python -m mypy .
+# Output / exit code:
 
-**Which design principles does this PR support?** (See [VISION.md](https://github.com/Sarfia-786/adv-notebook/blob/main/VISION.md))
+node --test scripts/ci/verify-pr-evidence.test.mjs
+# Output / exit code:
 
-- [ ] Privacy First
-- [ ] Simplicity Over Features
-- [ ] API-First Architecture
-- [ ] Provider-Agnostic Core
-- [ ] Extensibility Through Standards
-- [ ] Async-First for Performance
+python scripts/ci/run_pytest_json.py
+# Output / exit code:
 
-**Explanation:**
-<!-- Brief explanation of how your changes align with these principles -->
+node scripts/ci/verify-pr-evidence.mjs --pr-body <pr-body.md> --diff <pr.diff> --test-report <pytest-report.json>
+# Output / exit code:
+```
 
-## Checklist
+## Verification Checklist
 
-<!-- Mark completed items with an "x" -->
-
-### Code Quality
-- [ ] My code follows PEP 8 style guidelines (Python)
-- [ ] My code follows TypeScript best practices (Frontend)
-- [ ] I have added type hints to my code (Python)
-- [ ] I have added JSDoc comments where appropriate (TypeScript)
-- [ ] I have performed a self-review of my code
-- [ ] I have commented my code, particularly in hard-to-understand areas
-- [ ] My changes generate no new warnings or errors
-
-### Testing
-- [ ] I have added tests that prove my fix is effective or that my feature works
-- [ ] New and existing unit tests pass locally with my changes
-- [ ] I ran linting: `uv run ruff check .`
-- [ ] I ran formatting: `uv run ruff format .` (CI fails if `ruff format --check .` finds changes)
-- [ ] I ran type checking: `uv run python -m mypy .`
-- [ ] Frontend changes: `npm run lint`, `npm run test` and `npm run build` pass (run inside `frontend/`)
-
-### Documentation
-- [ ] I have updated the relevant documentation in `/docs` (if applicable)
-- [ ] I have added/updated docstrings for new/modified functions
-- [ ] I have added a CHANGELOG entry under `[Unreleased]` in the section for its type (if user-visible)
-- [ ] I have added comments to complex logic
-
-### Database Changes
-- [ ] I have created migration scripts for any database schema changes (in `open_notebook/database/migrations/`, registered in `async_migrate.py`)
-- [ ] Migration includes both up and down scripts
-- [ ] Migration has been tested locally
-
-### Breaking Changes
-- [ ] This PR includes breaking changes
-- [ ] I have documented the migration path for users
-- [ ] The CHANGELOG entry explains what users must do
-
-## Screenshots (if applicable)
-
-<!-- Add screenshots for UI changes -->
-
-## Additional Context
-
-<!-- Add any other context about the PR here -->
-
-## Pre-Submission Verification
-
-Before submitting, please verify:
-
-- [ ] I have read [CONTRIBUTING.md](https://github.com/Sarfia-786/adv-notebook/blob/main/docs/7-DEVELOPMENT/contributing.md)
-- [ ] I have read [VISION.md](https://github.com/Sarfia-786/adv-notebook/blob/main/VISION.md)
-- [ ] This PR addresses an approved Issue assigned to me, **or** it's a small obvious fix (typo, docs, tiny bug) that doesn't need one — ideas and features begin in Discussions; reproducible bugs begin in Issues
-- [ ] I have not included unrelated changes in this PR
-- [ ] My PR title follows the Conventional Commits format (e.g., "fix(podcasts): …", "feat: …")
-
----
-
-**Thank you for contributing to Adv Notebook!** 🎉
+- [ ] Tracker reference uses `Part of #4` / `Part of #5` (never `Closes` / `Fixes` on master trackers).
+- [ ] Layer 1: Normalized SurrealDB `SCHEMAFULL` migrations and live async repositories (zero volatile in-memory Map/dict runtime adapters in production routes).
+- [ ] Layer 2: Real cryptography (`HMAC-SHA256`, `AES-256-GCM`, `SHA-256`, `hmac.compare_digest`, `Ed25519` — zero FNV-1a/MD5/hardcoded signing secrets).
+- [ ] Layer 2: Strict per-tenant isolation, `Idempotency-Key` deduplication, optimistic locking (`expected_version` -> `409`), immutable `prod_usage_ledger` (DELETE never refunds), cascading deletes, server-measured latency, and Kahn's DAG cycle / CloudEvents 1.0 checks where applicable.
+- [ ] Layer 3: Centralized fail-closed `api/auth_guard.py` enforced (zero trust in raw `x-tenant-id` / `x-actor-id` / `x-actor-roles` / `x-actor-permissions` headers), dedicated Pydantic-v2 FastAPI router + exact roadmap slug alias, and `Cache-Control: no-store`.
+- [ ] Layer 4: Mounted interactive UI in `frontend/src/app/(dashboard)/prod-studio/page.tsx` and comprehensive positive + negative regression tests added.
+- [ ] All baseline lint, format, mypy, `node --test`, pytest JSON, and `verify-pr-evidence.mjs` commands executed cleanly on the final commit.
+- [ ] If any checklist item above is incomplete, this PR is marked as a **Draft PR**.

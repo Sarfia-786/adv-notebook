@@ -17,15 +17,18 @@ from open_notebook.database.repository import apply_database_defaults
 apply_database_defaults()
 
 import asyncio
+import importlib
 import os
 from contextlib import asynccontextmanager
+from enum import Enum
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 from loguru import logger
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from api.auth import PasswordAuthMiddleware
+from api.auth_guard import ProdAuthContext, ProdAuthError, require_prod_auth
 from api.cors import (
     LOCALHOST_ORIGIN_REGEX,
     SameHostCORSMiddleware,
@@ -67,6 +70,7 @@ from open_notebook.exceptions import (
     NotFoundError,
     OpenNotebookError,
     RateLimitError,
+    ServiceUnavailableError,
     UnsupportedTypeException,
 )
 from open_notebook.utils.encryption import DEFAULT_ENCRYPTION_KEY, get_secret_from_env
@@ -366,6 +370,14 @@ async def custom_http_exception_handler(request: Request, exc: StarletteHTTPExce
     )
 
 
+@app.exception_handler(ProdAuthError)
+async def prod_auth_error_handler(request: Request, exc: ProdAuthError):
+    resp = exc.to_response()
+    for k, v in _cors_headers(request).items():
+        resp.headers[k] = v
+    return resp
+
+
 @app.exception_handler(NotFoundError)
 async def not_found_error_handler(request: Request, exc: NotFoundError):
     return JSONResponse(
@@ -399,6 +411,19 @@ async def authentication_error_handler(request: Request, exc: AuthenticationErro
         status_code=401,
         content={"detail": str(exc)},
         headers=_cors_headers(request),
+    )
+
+
+@app.exception_handler(ServiceUnavailableError)
+async def unavailable_handler(request: Request, exc: Exception):
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "Storage temporarily unavailable."},
+        headers={
+            **_cors_headers(request),
+            "Cache-Control": "no-store",
+            "Retry-After": "15",
+        },
     )
 
 
@@ -483,6 +508,119 @@ app.include_router(credentials.router, prefix="/api", tags=["credentials"])
 app.include_router(providers.router, prefix="/api", tags=["providers"])
 app.include_router(capabilities.router, prefix="/api", tags=["capabilities"])
 app.include_router(languages.router, prefix="/api", tags=["languages"])
+
+
+# Dynamic feature router registry for zero-collision isolated PR branches (R41-F01..R41-F80)
+_OPTIONAL_FEATURE_ROUTERS: tuple[tuple[str, list[str | Enum] | None], ...] = (
+    ("r42_graph_rag", None),
+    ("r02_podcasts_v2", None),
+    ("interactive_voice_qa", None),
+    ("clickable_pdf_citations", None),
+    ("r10_audio_ingestion", None),
+    ("r11_crdt_notes", None),
+    ("structured_evidence_matrix", None),
+    ("zotero_obsidian_notion_sync", None),
+    ("r22_authzed_rebac", None),
+    ("r38_ai_router_dlp", None),
+    ("r07_telemetry_otel", None),
+    ("typed_mcp_gateway", None),
+    ("r03_workflow_bridge", None),
+    ("r24_hybrid_search", None),
+    ("ci_quality_suite", None),
+    ("sdk_v1_grants", None),
+    ("storage_partitions", None),
+    ("r08_e2ee_vault", None),
+    ("ux_onboarding", None),
+    ("billing_metering", None),
+    ("perf_edge_cache", None),
+    ("collab_crdt_presence", None),
+    ("r37_bi_embed", None),
+    ("r01_pdf_export", None),
+    ("r16_feature_flags", None),
+    ("r25_email_edge", None),
+    ("enterprise_sso_scim", None),
+    ("r42_lightrag_multihop", None),
+    ("r02_voice_multimodal", None),
+    ("r34_neural_ocr", None),
+    ("sovereign_deploy", None),
+    ("plugin_runtime", None),
+    ("i18n_compliance", None),
+    ("pwa_sync", None),
+    ("autonomous_v2", None),
+    ("multi_region_geo", None),
+    ("enterprise_federation", None),
+    ("standalone_web_app", None),
+    ("standalone_desktop_vault", None),
+    ("platform_p6_integration", None),
+    ("unlimited_corpus", None),
+    ("large_file_splitter", None),
+    ("duckdb_quant", None),
+    ("meta_workspace", None),
+    ("bbox_citations", None),
+    ("media_timestamps", None),
+    ("contradiction_matrix", None),
+    ("zero_parametric_audit", None),
+    ("audio_script_studio", None),
+    ("interactive_podcast", None),
+    ("multilingual_dubs", None),
+    ("slide_briefing_decks", None),
+    ("podcast_rss_feeds", None),
+    ("live_connectors", None),
+    ("meeting_ticket_ingest", None),
+    ("web_clipper", ["r41-f56-web-clipper"]),
+    ("source_diff_alerts", ["r41-f57-source-diff-alerts"]),
+    ("mind_map_canvas", ["r41-f58-mind-map-canvas"]),
+    ("extraction_tables", ["r41-f59-extraction-tables"]),
+    ("fsrs_flashcards", ["r41-f60-fsrs-flashcards"]),
+    ("publication_export", ["r41-f61-publication-export"]),
+    ("executive_memo", ["r41-f62-executive-memo"]),
+    ("crdt_note_pins", ["r41-f63-crdt-note-pins"]),
+    ("source_rebac_acl", ["r41-f64-source-rebac-acl"]),
+    ("research_microsites", ["r41-f65-research-microsites"]),
+    ("peer_review_queue", ["r41-f66-peer-review-queue"]),
+    ("chat_escalation_sync", ["r41-f67-chat-escalation-sync"]),
+    ("sovereign_local_mode", ["r41-f68-sovereign-local-mode"]),
+    ("e2ee_research_vaults", ["r41-f69-e2ee-research-vaults"]),
+    ("pii_phi_redaction", ["r41-f70-pii-phi-redaction"]),
+    ("pgvector_unified_storage", ["r41-f71-pgvector-unified-storage"]),
+    ("provenance_audit_ledger", ["r41-f72-provenance-audit-ledger"]),
+    ("research_mcp_server", ["r41-f73-research-mcp-server"]),
+    ("scheduled_briefings", ["r41-f74-scheduled-briefings"]),
+    ("synthesis_evals", ["r41-f75-synthesis-evals"]),
+    ("hypothesis_gap_detector", ["r41-f76-hypothesis-gap-detector"]),
+    ("offline_desktop_studio", ["r41-f77-offline-desktop-studio"]),
+    ("library_migrator", ["r41-f78-library-migrator"]),
+    ("open_weight_model_research", ["r41-f79-open-weight-model-research"]),
+    ("final_launch_readiness", ["r41-f80-final-launch-readiness"]),
+)
+
+_mounted_features: list[str] = []
+for _router_mod_name, _router_tags in _OPTIONAL_FEATURE_ROUTERS:
+    _fq_name = f"api.routers.{_router_mod_name}"
+    try:
+        _mod = importlib.import_module(_fq_name)
+    except ModuleNotFoundError as _exc:
+        if _exc.name == _fq_name:
+            continue
+        raise
+    # A router is published only once all its dependencies have loaded.
+    app.include_router(_mod.router, tags=_router_tags or None)
+    _mounted_features.extend(
+        route.path
+        for route in _mod.router.routes
+        if "POST" in getattr(route, "methods", set())
+    )
+
+
+@app.get("/api/v2/adv_notebook/catalog")
+async def studio_catalog(
+    ctx: ProdAuthContext = Depends(require_prod_auth()),
+) -> dict[str, object]:
+    """Expose only mounted Studio routes, never secrets or client-supplied roles."""
+    return {
+        "routes": sorted(set(_mounted_features)),
+        "can_write": ctx.has_any_role(("editor", "admin")),
+    }
 
 
 @app.get("/")

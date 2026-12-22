@@ -1,6 +1,6 @@
 'use client'
 
-import { useForm, Controller } from 'react-hook-form'
+import { useForm, useWatch, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
@@ -17,7 +17,7 @@ import { useSettings, useUpdateSettings } from '@/lib/hooks/use-settings'
 import { useCapabilities } from '@/lib/hooks/use-capabilities'
 import { useDismissibleWarning } from '@/lib/hooks/use-dismissible-warning'
 import { useAuthStore } from '@/lib/stores/auth-store'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { ChevronDownIcon } from 'lucide-react'
 import { useTranslation } from '@/lib/hooks/use-translation'
 
@@ -60,7 +60,7 @@ export function SettingsForm() {
     embedding: false,
     files: false
   })
-  const [hasResetForm, setHasResetForm] = useState(false)
+  const hasResetForm = useRef(false)
   
   
   const {
@@ -68,7 +68,6 @@ export function SettingsForm() {
     register,
     handleSubmit,
     reset,
-    watch,
     formState: { isDirty }
   } = useForm<SettingsFormData>({
     resolver: zodResolver(settingsSchema),
@@ -86,7 +85,7 @@ export function SettingsForm() {
     }
   })
   // The vision endpoint fields only matter while image description is on.
-  const visionEnabled = watch('docling_vision') ?? false
+  const visionEnabled = useWatch({ control, name: 'docling_vision' }) ?? false
 
 
   const toggleSection = (section: string) => {
@@ -94,7 +93,7 @@ export function SettingsForm() {
   }
 
   useEffect(() => {
-    if (settings && settings.default_content_processing_engine_doc && !hasResetForm) {
+    if (settings && settings.default_content_processing_engine_doc && !hasResetForm.current) {
       const formData = {
         default_content_processing_engine_doc: settings.default_content_processing_engine_doc as 'auto' | 'docling' | 'simple',
         default_content_processing_engine_url: settings.default_content_processing_engine_url as 'auto' | 'firecrawl' | 'jina' | 'crawl4ai' | 'simple',
@@ -108,9 +107,9 @@ export function SettingsForm() {
         docling_vision_prompt: settings.docling_vision_prompt ?? '',
       }
       reset(formData)
-      setHasResetForm(true)
+      hasResetForm.current = true
     }
-  }, [hasResetForm, reset, settings])
+  }, [reset, settings])
 
   const onSubmit = async (data: SettingsFormData) => {
     await updateSettings.mutateAsync(data)

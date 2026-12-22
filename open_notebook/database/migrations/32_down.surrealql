@@ -1,0 +1,7 @@
+-- Rollback Migration 32: Batch 3 (R41-F11..R41-F15) state tables.
+
+REMOVE TABLE IF EXISTS adv_notebook_telemetry_slo_windows_f11;
+REMOVE TABLE IF EXISTS adv_notebook_mcp_tool_invocations_f12;
+REMOVE TABLE IF EXISTS adv_notebook_cloudevents_outbox_f13;
+REMOVE TABLE IF EXISTS adv_notebook_search_sync_checkpoints_f14;
+REMOVE TABLE IF EXISTS adv_notebook_ci_quality_snapshots_f15;

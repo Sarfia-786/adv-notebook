@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
@@ -40,6 +40,7 @@ import {
   Plus,
   Wrench,
   Command,
+  Layers,
 } from 'lucide-react'
 
 const getNavigation = (t: TFunction) => [
@@ -69,6 +70,7 @@ const getNavigation = (t: TFunction) => [
       { name: t('navigation.transformations'), href: '/transformations', icon: Shuffle, iconClass: undefined },
       { name: t('navigation.settings'), href: '/settings', icon: Settings, iconClass: undefined },
       { name: t('navigation.advanced'), href: '/advanced', icon: Wrench, iconClass: undefined },
+      { name: t('studio.title'), href: '/prod-studio', icon: Layers, iconClass: 'text-teal' },
     ],
   },
 ] as const
@@ -85,6 +87,9 @@ function LogoPebbles({ className }: { className?: string }) {
 }
 
 type CreateTarget = 'source' | 'notebook' | 'podcast'
+
+// The platform is constant for the lifetime of the page.
+const subscribeToPlatform = () => () => {}
 
 export function AppSidebar() {
   const { t } = useTranslation()
@@ -104,12 +109,11 @@ export function AppSidebar() {
     .sort((a, b) => b.href.length - a.href.length)[0]?.href
 
   const [createMenuOpen, setCreateMenuOpen] = useState(false)
-  const [isMac, setIsMac] = useState(true) // Default to Mac for SSR
-
-  // Detect platform for keyboard shortcut display
-  useEffect(() => {
-    setIsMac(navigator.platform.toLowerCase().includes('mac'))
-  }, [])
+  const isMac = useSyncExternalStore(
+    subscribeToPlatform,
+    () => navigator.platform.toLowerCase().includes('mac'),
+    () => true,
+  )
 
   const handleCreateSelection = (target: CreateTarget) => {
     setCreateMenuOpen(false)
@@ -144,6 +148,7 @@ export function AppSidebar() {
                 variant="ghost"
                 size="sm"
                 onClick={toggleCollapse}
+                aria-label="Expand sidebar"
                 className="absolute text-sidebar-foreground hover:bg-sidebar-accent opacity-0 group-hover:opacity-100 transition-opacity"
               >
                 <Menu className="h-4 w-4" />
@@ -161,6 +166,7 @@ export function AppSidebar() {
                 variant="ghost"
                 size="sm"
                 onClick={toggleCollapse}
+                aria-label="Collapse sidebar"
                 className="text-sidebar-foreground hover:bg-sidebar-accent"
                 data-testid="sidebar-toggle"
               >
@@ -284,7 +290,7 @@ export function AppSidebar() {
 
                   if (isCollapsed) {
                     return (
-                      <Tooltip key={item.name}>
+                      <Tooltip key={item.href}>
                         <TooltipTrigger asChild>
                           <Link href={item.href}>
                             {button}
@@ -296,7 +302,7 @@ export function AppSidebar() {
                   }
 
                   return (
-                    <Link key={item.name} href={item.href}>
+                    <Link key={item.href} href={item.href}>
                       {button}
                     </Link>
                   )

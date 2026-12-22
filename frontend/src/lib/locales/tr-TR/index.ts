@@ -1,6 +1,18 @@
 import type { TranslationShape } from '../en-US';
 
 export const trTR = {
+  studio: {
+    title: "Prod Studio",
+    credential: "API anahtarı veya Bearer belirteci",
+    hint: "Geçerli oturumu kullanmak için boş bırakın. Bilgiler bağlantı kesilene kadar bu sekmede kalır.",
+    connect: "Bağlan",
+    disconnect: "Bağlantıyı kes",
+    empty: "Henüz bir modül yüklenmedi.",
+    denied: "Erişim reddedildi. Kimlik bilgilerinizi ve çalışma alanı üyeliğinizi kontrol edin.",
+    error: "Studio kullanılamıyor. Tekrar deneyin.",
+    feature: "Modül",
+    readOnly: "Salt okunur",
+  },
   common: {
     search: "Ara...",
     create: "Yeni",

@@ -1,0 +1,82 @@
+-- Migration 30: Batch 1 Core-Unique state tables (R41-F01 .. R41-F05)
+-- Part of #4 (R41-F01, R41-F02, R41-F03, R41-F04, R41-F05)
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_core_f01_state_f01 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_core_f01_state_f01 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON TABLE adv_notebook_core_f01_state_f01 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_core_f01_state_f01 FIELDS tenant_id, run_id UNIQUE;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON TABLE adv_notebook_core_f01_state_f01 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON TABLE adv_notebook_core_f01_state_f01 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON TABLE adv_notebook_core_f01_state_f01 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON TABLE adv_notebook_core_f01_state_f01 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON TABLE adv_notebook_core_f01_state_f01 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON TABLE adv_notebook_core_f01_state_f01 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON TABLE adv_notebook_core_f01_state_f01 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON TABLE adv_notebook_core_f01_state_f01 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON TABLE adv_notebook_core_f01_state_f01 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f01_tenant_idem ON TABLE adv_notebook_core_f01_state_f01 COLUMNS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f01_tenant_created ON TABLE adv_notebook_core_f01_state_f01 COLUMNS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_core_f02_state_f02 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_core_f02_state_f02 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON TABLE adv_notebook_core_f02_state_f02 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_core_f02_state_f02 FIELDS tenant_id, run_id UNIQUE;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON TABLE adv_notebook_core_f02_state_f02 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON TABLE adv_notebook_core_f02_state_f02 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON TABLE adv_notebook_core_f02_state_f02 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON TABLE adv_notebook_core_f02_state_f02 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON TABLE adv_notebook_core_f02_state_f02 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON TABLE adv_notebook_core_f02_state_f02 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON TABLE adv_notebook_core_f02_state_f02 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON TABLE adv_notebook_core_f02_state_f02 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON TABLE adv_notebook_core_f02_state_f02 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f02_tenant_idem ON TABLE adv_notebook_core_f02_state_f02 COLUMNS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f02_tenant_created ON TABLE adv_notebook_core_f02_state_f02 COLUMNS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_core_f03_state_f03 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_core_f03_state_f03 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON TABLE adv_notebook_core_f03_state_f03 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_core_f03_state_f03 FIELDS tenant_id, run_id UNIQUE;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON TABLE adv_notebook_core_f03_state_f03 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON TABLE adv_notebook_core_f03_state_f03 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON TABLE adv_notebook_core_f03_state_f03 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON TABLE adv_notebook_core_f03_state_f03 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON TABLE adv_notebook_core_f03_state_f03 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON TABLE adv_notebook_core_f03_state_f03 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON TABLE adv_notebook_core_f03_state_f03 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON TABLE adv_notebook_core_f03_state_f03 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON TABLE adv_notebook_core_f03_state_f03 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f03_tenant_idem ON TABLE adv_notebook_core_f03_state_f03 COLUMNS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f03_tenant_created ON TABLE adv_notebook_core_f03_state_f03 COLUMNS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_core_f04_state_f04 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_core_f04_state_f04 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON TABLE adv_notebook_core_f04_state_f04 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_core_f04_state_f04 FIELDS tenant_id, run_id UNIQUE;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON TABLE adv_notebook_core_f04_state_f04 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON TABLE adv_notebook_core_f04_state_f04 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON TABLE adv_notebook_core_f04_state_f04 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON TABLE adv_notebook_core_f04_state_f04 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON TABLE adv_notebook_core_f04_state_f04 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON TABLE adv_notebook_core_f04_state_f04 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON TABLE adv_notebook_core_f04_state_f04 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON TABLE adv_notebook_core_f04_state_f04 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON TABLE adv_notebook_core_f04_state_f04 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f04_tenant_idem ON TABLE adv_notebook_core_f04_state_f04 COLUMNS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f04_tenant_created ON TABLE adv_notebook_core_f04_state_f04 COLUMNS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_core_f05_state_f05 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_core_f05_state_f05 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON TABLE adv_notebook_core_f05_state_f05 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_core_f05_state_f05 FIELDS tenant_id, run_id UNIQUE;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON TABLE adv_notebook_core_f05_state_f05 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON TABLE adv_notebook_core_f05_state_f05 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON TABLE adv_notebook_core_f05_state_f05 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON TABLE adv_notebook_core_f05_state_f05 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON TABLE adv_notebook_core_f05_state_f05 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON TABLE adv_notebook_core_f05_state_f05 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON TABLE adv_notebook_core_f05_state_f05 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON TABLE adv_notebook_core_f05_state_f05 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON TABLE adv_notebook_core_f05_state_f05 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f05_tenant_idem ON TABLE adv_notebook_core_f05_state_f05 COLUMNS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f05_tenant_created ON TABLE adv_notebook_core_f05_state_f05 COLUMNS tenant_id, created_at;

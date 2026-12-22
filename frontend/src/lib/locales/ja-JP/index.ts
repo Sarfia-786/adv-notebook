@@ -1,6 +1,18 @@
 import type { TranslationShape } from '../en-US';
 
 export const jaJP = {
+  studio: {
+    title: "Prod Studio",
+    credential: "API キーまたは Bearer トークン",
+    hint: "空欄の場合は現在のセッションを使用します。認証情報は切断するまでこのタブに保持されます。",
+    connect: "接続",
+    disconnect: "切断",
+    empty: "機能はまだインストールされていません。",
+    denied: "アクセスが拒否されました。認証情報と所属を確認してください。",
+    error: "Studio を利用できません。もう一度お試しください。",
+    feature: "機能",
+    readOnly: "読み取り専用",
+  },
   common: {
     search: "検索...",
     create: "新規",

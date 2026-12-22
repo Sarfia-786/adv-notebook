@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useId } from 'react'
+import { useState, useId } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -12,20 +12,18 @@ import { useTranslation } from '@/lib/hooks/use-translation'
 
 export function DefaultPromptEditor() {
   const [isOpen, setIsOpen] = useState(false)
-  const [prompt, setPrompt] = useState('')
+  const [draft, setPrompt] = useState<string | null>(null)
   const { data: defaultPrompt, isLoading } = useDefaultPrompt()
   const updateDefaultPrompt = useUpdateDefaultPrompt()
   const { t } = useTranslation()
   const textareaId = useId()
 
-  useEffect(() => {
-    if (defaultPrompt) {
-      setPrompt(defaultPrompt.transformation_instructions || '')
-    }
-  }, [defaultPrompt])
+  const prompt = draft ?? defaultPrompt?.transformation_instructions ?? ''
 
   const handleSave = () => {
-    updateDefaultPrompt.mutate({ transformation_instructions: prompt })
+    updateDefaultPrompt.mutate({ transformation_instructions: prompt }, {
+      onSuccess: () => setPrompt(current => current === prompt ? null : current),
+    })
   }
 
   return (

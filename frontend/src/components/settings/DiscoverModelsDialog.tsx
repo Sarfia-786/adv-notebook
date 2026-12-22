@@ -27,7 +27,12 @@ interface DiscoverModelsDialogProps {
   credential: Credential
 }
 
-export function DiscoverModelsDialog({
+export function DiscoverModelsDialog(props: DiscoverModelsDialogProps) {
+  if (!props.open) return null
+  return <DiscoverModelsDialogContent key={props.credential.id} {...props} />
+}
+
+function DiscoverModelsDialogContent({
   open,
   onOpenChange,
   credential,
@@ -42,7 +47,6 @@ export function DiscoverModelsDialog({
   )
   const [discoveredModels, setDiscoveredModels] = useState<DiscoveredModel[]>([])
   const [selectedModels, setSelectedModels] = useState<Set<string>>(new Set())
-  const [hasDiscovered, setHasDiscovered] = useState(false)
   const [discoveryError, setDiscoveryError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [customModelSelected, setCustomModelSelected] = useState(false)
@@ -51,44 +55,25 @@ export function DiscoverModelsDialog({
     credential.modalities[0] || 'language'
   )
 
+  const discover = discoverModels.mutate
   useEffect(() => {
-    if (open && !hasDiscovered) {
-      setDiscoveryError(null)
-      discoverModels.mutate(credential.id, {
-        onSuccess: (result) => {
-          const seen = new Set<string>()
-          const unique = result.discovered.filter(m => {
-            if (seen.has(m.name)) return false
-            seen.add(m.name)
-            return true
-          })
-          setDiscoveredModels(unique)
-          setSelectedModels(new Set())
-          setHasDiscovered(true)
-        },
-        onError: (error: unknown) => {
-          setHasDiscovered(true)
-          const msg = error instanceof Error ? error.message : String(error)
-          setDiscoveryError(msg)
-        },
-      })
-    }
-    if (!open) {
-      setHasDiscovered(false)
-      setDiscoveredModels([])
-      setSelectedModels(new Set())
-      setDiscoveryError(null)
-      setSearchQuery('')
-      setCustomModelSelected(false)
-      setSelectedType(credential.modalities[0] || 'language')
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentionally only fires on open/close
-  }, [open])
-
-  // Reset custom selection when search changes
-  useEffect(() => {
-    setCustomModelSelected(false)
-  }, [searchQuery])
+    discover(credential.id, {
+      onSuccess: (result) => {
+        const seen = new Set<string>()
+        const unique = result.discovered.filter(m => {
+          if (seen.has(m.name)) return false
+          seen.add(m.name)
+          return true
+        })
+        setDiscoveredModels(unique)
+        setSelectedModels(new Set())
+      },
+      onError: (error: unknown) => {
+        const msg = error instanceof Error ? error.message : String(error)
+        setDiscoveryError(msg)
+      },
+    })
+  }, [credential.id, discover])
 
   // Filter discovered models by search query
   const filteredModels = useMemo(() => {
@@ -205,7 +190,10 @@ export function DiscoverModelsDialog({
               className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm placeholder:text-muted-foreground"
               placeholder={t('models.searchOrAddModel')}
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={e => {
+                setSearchQuery(e.target.value)
+                setCustomModelSelected(false)
+              }}
             />
 
             {/* Select all / count (only when there are discovered models to select) */}

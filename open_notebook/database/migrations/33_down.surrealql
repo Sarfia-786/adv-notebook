@@ -1,0 +1,7 @@
+-- Migration 33 down: remove Batch 4 (R41-F16..R41-F20) tables.
+
+REMOVE TABLE IF EXISTS adv_notebook_billing_entitlements_f20;
+REMOVE TABLE IF EXISTS adv_notebook_onboarding_progress_f19;
+REMOVE TABLE IF EXISTS adv_notebook_security_audit_ledger_f18;
+REMOVE TABLE IF EXISTS adv_notebook_storage_partition_catalog_f17;
+REMOVE TABLE IF EXISTS adv_notebook_api_key_grants_f16;

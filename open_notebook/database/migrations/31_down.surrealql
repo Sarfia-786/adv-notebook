@@ -1,0 +1,7 @@
+-- Rollback Migration 31: Batch 2 (R41-F06..R41-F10) state tables.
+
+REMOVE TABLE IF EXISTS adv_notebook_core_f06_state_f06;
+REMOVE TABLE IF EXISTS adv_notebook_core_f07_state_f07;
+REMOVE TABLE IF EXISTS adv_notebook_core_f08_state_f08;
+REMOVE TABLE IF EXISTS adv_notebook_reliability_incidents_f09;
+REMOVE TABLE IF EXISTS adv_notebook_ai_routing_traces_f10;

@@ -1,0 +1,7 @@
+-- Migration 34 down: remove Batch 5 (R41-F21..R41-F25) tables.
+
+REMOVE TABLE IF EXISTS adv_notebook_experiment_assignments_f25;
+REMOVE TABLE IF EXISTS adv_notebook_document_export_jobs_f24;
+REMOVE TABLE IF EXISTS adv_notebook_report_schedules_f23;
+REMOVE TABLE IF EXISTS adv_notebook_collab_crdt_snapshots_f22;
+REMOVE TABLE IF EXISTS adv_notebook_perf_benchmark_runs_f21;

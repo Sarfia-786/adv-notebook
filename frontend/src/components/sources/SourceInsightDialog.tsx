@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -29,7 +29,12 @@ interface SourceInsightDialogProps {
   notebookId?: string
 }
 
-export function SourceInsightDialog({ open, onOpenChange, insight, onDelete, notebookId }: SourceInsightDialogProps) {
+export function SourceInsightDialog(props: SourceInsightDialogProps) {
+  if (!props.open) return null
+  return <SourceInsightDialogContent key={props.insight?.id} {...props} />
+}
+
+function SourceInsightDialogContent({ open, onOpenChange, insight, onDelete, notebookId }: SourceInsightDialogProps) {
   const { t } = useTranslation()
   const { openModal } = useModalManager()
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
@@ -67,13 +72,6 @@ export function SourceInsightDialog({ open, onOpenChange, insight, onDelete, not
       setShowDeleteConfirm(false)
     }
   }
-
-  // Reset delete confirmation when dialog closes
-  useEffect(() => {
-    if (!open) {
-      setShowDeleteConfirm(false)
-    }
-  }, [open])
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

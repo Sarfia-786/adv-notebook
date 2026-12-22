@@ -1,0 +1,82 @@
+-- Migration 33: Batch 4 (R41-F16..R41-F20) SCHEMAFULL state tables with composite tenant indexes,
+-- optimistic locking version, and soft-delete deleted_at.
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_api_key_grants_f16 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_api_key_grants_f16 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_api_key_grants_f16 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_api_key_grants_f16 FIELDS tenant_id, run_id UNIQUE;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_api_key_grants_f16 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_api_key_grants_f16 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_api_key_grants_f16 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_api_key_grants_f16 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_api_key_grants_f16 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_api_key_grants_f16 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_api_key_grants_f16 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_api_key_grants_f16 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_api_key_grants_f16 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f16_tenant_idem ON adv_notebook_api_key_grants_f16 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f16_tenant_created ON adv_notebook_api_key_grants_f16 FIELDS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_storage_partition_catalog_f17 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_storage_partition_catalog_f17 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_storage_partition_catalog_f17 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_storage_partition_catalog_f17 FIELDS tenant_id, run_id UNIQUE;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_storage_partition_catalog_f17 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_storage_partition_catalog_f17 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_storage_partition_catalog_f17 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_storage_partition_catalog_f17 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_storage_partition_catalog_f17 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_storage_partition_catalog_f17 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_storage_partition_catalog_f17 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_storage_partition_catalog_f17 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_storage_partition_catalog_f17 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f17_tenant_idem ON adv_notebook_storage_partition_catalog_f17 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f17_tenant_created ON adv_notebook_storage_partition_catalog_f17 FIELDS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_security_audit_ledger_f18 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_security_audit_ledger_f18 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_security_audit_ledger_f18 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_security_audit_ledger_f18 FIELDS tenant_id, run_id UNIQUE;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_security_audit_ledger_f18 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_security_audit_ledger_f18 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_security_audit_ledger_f18 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_security_audit_ledger_f18 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_security_audit_ledger_f18 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_security_audit_ledger_f18 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_security_audit_ledger_f18 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_security_audit_ledger_f18 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_security_audit_ledger_f18 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f18_tenant_idem ON adv_notebook_security_audit_ledger_f18 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f18_tenant_created ON adv_notebook_security_audit_ledger_f18 FIELDS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_onboarding_progress_f19 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_onboarding_progress_f19 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_onboarding_progress_f19 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_onboarding_progress_f19 FIELDS tenant_id, run_id UNIQUE;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_onboarding_progress_f19 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_onboarding_progress_f19 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_onboarding_progress_f19 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_onboarding_progress_f19 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_onboarding_progress_f19 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_onboarding_progress_f19 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_onboarding_progress_f19 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_onboarding_progress_f19 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_onboarding_progress_f19 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f19_tenant_idem ON adv_notebook_onboarding_progress_f19 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f19_tenant_created ON adv_notebook_onboarding_progress_f19 FIELDS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_billing_entitlements_f20 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_billing_entitlements_f20 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_billing_entitlements_f20 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_billing_entitlements_f20 FIELDS tenant_id, run_id UNIQUE;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_billing_entitlements_f20 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_billing_entitlements_f20 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_billing_entitlements_f20 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_billing_entitlements_f20 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_billing_entitlements_f20 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_billing_entitlements_f20 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_billing_entitlements_f20 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_billing_entitlements_f20 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_billing_entitlements_f20 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f20_tenant_idem ON adv_notebook_billing_entitlements_f20 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f20_tenant_created ON adv_notebook_billing_entitlements_f20 FIELDS tenant_id, created_at;

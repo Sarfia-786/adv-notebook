@@ -1,6 +1,18 @@
 import type { TranslationShape } from '../en-US';
 
 export const itIT = {
+  studio: {
+    title: "Prod Studio",
+    credential: "Chiave API o token Bearer",
+    hint: "Lascia vuoto per usare la sessione corrente. Le credenziali restano nella scheda fino alla disconnessione.",
+    connect: "Connetti",
+    disconnect: "Disconnetti",
+    empty: "Nessun modulo installato.",
+    denied: "Accesso negato. Controlla le credenziali e lo spazio di lavoro.",
+    error: "Studio non disponibile. Riprova.",
+    feature: "Modulo",
+    readOnly: "Sola lettura",
+  },
   common: {
     search: "Cerca...",
     create: "Nuovo",

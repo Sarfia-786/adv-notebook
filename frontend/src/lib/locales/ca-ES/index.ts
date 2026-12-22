@@ -1,6 +1,18 @@
 import type { TranslationShape } from '../en-US';
 
 export const caES = {
+  studio: {
+    title: "Prod Studio",
+    credential: "Clau API o testimoni Bearer",
+    hint: "Deixeu el camp buit per utilitzar la sessió actual. Les credencials es mantenen en aquesta pestanya fins a la desconnexió.",
+    connect: "Connecta",
+    disconnect: "Desconnecta",
+    empty: "Encara no hi ha mòduls instal·lats.",
+    denied: "Accés denegat. Comproveu les credencials i l’espai de treball.",
+    error: "Studio no està disponible. Torneu-ho a provar.",
+    feature: "Mòdul",
+    readOnly: "Només lectura",
+  },
   common: {
     search: "Cerca...",
     create: "Nou",

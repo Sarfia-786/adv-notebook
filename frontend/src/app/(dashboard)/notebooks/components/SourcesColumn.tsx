@@ -70,7 +70,7 @@ export function SourcesColumn({
   const { sourcesCollapsed, toggleSources } = useNotebookColumnsStore()
   const collapseButton = useMemo(
     () => createCollapseButton(toggleSources, t('navigation.sources')),
-    [toggleSources, t('navigation.sources')]
+    [toggleSources, t]
   )
 
   // Scroll container ref for infinite scroll

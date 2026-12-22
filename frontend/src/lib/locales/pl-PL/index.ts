@@ -1,6 +1,18 @@
 import type { TranslationShape } from '../en-US';
 
 export const plPL = {
+  studio: {
+    title: "Prod Studio",
+    credential: "Klucz API lub token Bearer",
+    hint: "Pozostaw puste, aby użyć bieżącej sesji. Dane pozostają w tej karcie do rozłączenia.",
+    connect: "Połącz",
+    disconnect: "Rozłącz",
+    empty: "Brak zainstalowanych modułów.",
+    denied: "Odmowa dostępu. Sprawdź dane logowania i członkostwo w obszarze roboczym.",
+    error: "Studio jest niedostępne. Spróbuj ponownie.",
+    feature: "Moduł",
+    readOnly: "Tylko odczyt",
+  },
   common: {
     search: "Szukaj...",
     create: "Nowy",

@@ -141,3 +141,20 @@ describe('CredentialFormDialog', () => {
     expect(screen.queryByLabelText('apiKeys.apiVersion')).not.toBeInTheDocument()
   })
 })
+
+it('drops unsaved credentials when switching providers and reopening', () => {
+  createMutate.mockClear()
+  const dialog = (provider: string, open = true) => (
+    <CredentialFormDialog open={open} onOpenChange={vi.fn()} provider={provider} />
+  )
+  const { rerender } = render(dialog('azure'))
+  const key = () => screen.getByLabelText('models.apiKey')
+  fireEvent.change(key(), { target: { value: 'private-input' } })
+  rerender(dialog('openai'))
+  expect(key()).toHaveValue('')
+  fireEvent.change(key(), { target: { value: 'new-private-input' } })
+  rerender(dialog('openai', false))
+  rerender(dialog('openai'))
+  expect(key()).toHaveValue('')
+  expect(createMutate).not.toHaveBeenCalled()
+})

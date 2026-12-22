@@ -17,12 +17,12 @@ import {
 export function useSourceChat(sourceId: string) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
-  const [currentSessionId, setCurrentSessionId] = useState<string | null>(null)
+  const [selectedSession, setCurrentSessionId] = useState<string | null>(null)
   const [messages, setMessages] = useState<SourceChatMessage[]>([])
   const [isStreaming, setIsStreaming] = useState(false)
   // Same as isStreaming, but readable from the session effect without re-running it
   const streamingRef = useRef(false)
-  const [contextIndicators, setContextIndicators] = useState<SourceChatContextIndicator | null>(null)
+  const [streamed, setStreamed] = useState<{ id: string; value: SourceChatContextIndicator } | null>(null)
   const abortControllerRef = useRef<AbortController | null>(null)
 
   // Fetch sessions
@@ -31,6 +31,7 @@ export function useSourceChat(sourceId: string) {
     queryFn: () => sourceChatApi.listSessions(sourceId),
     enabled: !!sourceId
   })
+  const currentSessionId = selectedSession ?? sessions[0]?.id ?? null
 
   // Fetch current session with messages
   const { data: currentSession, refetch: refetchCurrentSession } = useQuery({
@@ -46,18 +47,11 @@ export function useSourceChat(sourceId: string) {
     if (currentSession?.messages && !streamingRef.current) {
       setMessages(currentSession.messages)
     }
-    // Also clears the badge when the session goes away (deleted / switched).
-    setContextIndicators(currentSession?.context_indicators ?? null)
   }, [currentSession])
 
-  // Auto-select most recent session when sessions are loaded
-  useEffect(() => {
-    if (sessions.length > 0 && !currentSessionId) {
-      // Find most recent session (sessions are sorted by created date desc from API)
-      const mostRecentSession = sessions[0]
-      setCurrentSessionId(mostRecentSession.id)
-    }
-  }, [sessions, currentSessionId])
+  const contextIndicators = streamed && streamed.id === currentSessionId
+    ? streamed.value
+    : currentSession?.context_indicators ?? null
 
   // Create session mutation
   const createSessionMutation = useMutation({
@@ -96,7 +90,8 @@ export function useSourceChat(sourceId: string) {
     onSuccess: (_, deletedId) => {
       queryClient.invalidateQueries({ queryKey: ['sourceChatSessions', sourceId] })
       if (currentSessionId === deletedId) {
-        setCurrentSessionId(null)
+        setStreamed(null)
+        setCurrentSessionId(sessions.find(session => session.id !== deletedId)?.id ?? null)
         setMessages([])
       }
       toast.success(t('chat.sessionDeleted'))
@@ -193,7 +188,7 @@ export function useSourceChat(sourceId: string) {
                   )
                 }
               } else if (data.type === 'context_indicators') {
-                setContextIndicators(data.data)
+                setStreamed({ id: sessionId, value: data.data })
               } else if (data.type === 'error') {
                 throw new Error(data.message || 'Stream error')
               }
@@ -234,7 +229,7 @@ export function useSourceChat(sourceId: string) {
   // Switch session
   const switchSession = useCallback((sessionId: string) => {
     setCurrentSessionId(sessionId)
-    setContextIndicators(null)
+    setStreamed(null)
   }, [])
 
   // Create session

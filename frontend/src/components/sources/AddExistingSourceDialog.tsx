@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useDebounce } from 'use-debounce'
 import { Search, Link2, LoaderIcon, FileText, Link as LinkIcon, Upload } from 'lucide-react'
 import {
@@ -30,7 +30,12 @@ interface AddExistingSourceDialogProps {
   onSuccess?: () => void
 }
 
-export function AddExistingSourceDialog({
+export function AddExistingSourceDialog(props: AddExistingSourceDialogProps) {
+  if (!props.open) return null
+  return <ExistingSources key={props.notebookId} {...props} />
+}
+
+function ExistingSources({
   open,
   onOpenChange,
   notebookId,
@@ -40,9 +45,14 @@ export function AddExistingSourceDialog({
   const [searchQuery, setSearchQuery] = useState('')
   const [debouncedSearchQuery] = useDebounce(searchQuery, 300)
   const [selectedSourceIds, setSelectedSourceIds] = useState<string[]>([])
-  const [allSources, setAllSources] = useState<SourceListResponse[]>([])
-  const [filteredSources, setFilteredSources] = useState<SourceListResponse[]>([])
-  const [isSearching, setIsSearching] = useState(false)
+  const query = debouncedSearchQuery.trim()
+  const [result, setResult] = useState<{
+    query: string
+    rows: SourceListResponse[]
+    failed: boolean
+  } | null>(null)
+  const isSearching = !result || result.query !== query
+  const filteredSources = isSearching ? [] : result.rows
 
   // Get sources already in this notebook
   const { data: currentNotebookSources } = useSources(notebookId)
@@ -53,38 +63,15 @@ export function AddExistingSourceDialog({
 
   const addSources = useAddSourcesToNotebook()
 
-  const loadAllSources = useCallback(async () => {
-    try {
-      setIsSearching(true)
-      // Use sources API directly to get all sources (max 100 per API limit)
-      const sources = await sourcesApi.list({
-        limit: 100,
-        offset: 0,
-        sort_by: 'created',
-        sort_order: 'desc',
-      })
-
-      setAllSources(sources)
-      setFilteredSources(sources)
-    } catch (error) {
-      console.error('Error loading sources:', error)
-    } finally {
-      setIsSearching(false)
-    }
-  }, [])
-
-  const performSearch = useCallback(async () => {
-    if (!debouncedSearchQuery.trim()) {
-      // Empty query - show all sources
-      setFilteredSources(allSources)
-      setIsSearching(false)
-      return
-    }
-
-    try {
-      setIsSearching(true)
+  useEffect(() => {
+    if (!open) return
+    let current = true
+    const load = async () => {
+      if (!query) {
+        return sourcesApi.list({ limit: 100, offset: 0, sort_by: 'created', sort_order: 'desc' })
+      }
       const response = await searchApi.search({
-        query: debouncedSearchQuery,
+        query,
         type: 'text',
         search_sources: true,
         search_notes: false,
@@ -108,34 +95,17 @@ export function AddExistingSourceDialog({
         created: r.created,
         updated: r.updated,
       })) as SourceListResponse[]
-
-      setFilteredSources(sources)
-    } catch (error) {
-      console.error('Error searching sources:', error)
-      // On error, fall back to showing all sources
-      setFilteredSources(allSources)
-    } finally {
-      setIsSearching(false)
+      return sources
     }
-  }, [debouncedSearchQuery, allSources])
-
-  // Load all sources initially
-  useEffect(() => {
-    if (open) {
-      loadAllSources()
-    }
-  }, [open, loadAllSources])
-
-  // Filter sources when search query changes
-  useEffect(() => {
-    if (!debouncedSearchQuery) {
-      setFilteredSources(allSources)
-      setIsSearching(false)
-      return
-    }
-
-    performSearch()
-  }, [debouncedSearchQuery, allSources, performSearch])
+    load().then(rows => {
+      if (current) setResult({ query, rows, failed: false })
+    }).catch(error => {
+      if (!current) return
+      console.error('Error loading sources:', error)
+      setResult({ query, rows: [], failed: true })
+    })
+    return () => { current = false }
+  }, [open, query])
 
   const handleToggleSource = (sourceId: string) => {
     setSelectedSourceIds(prev =>
@@ -213,6 +183,8 @@ export function AddExistingSourceDialog({
                 <LoaderIcon className="h-12 w-12 mb-2 animate-spin" />
                 <p>{t('common.loading')}</p>
               </div>
+            ) : result?.failed ? (
+              <p role="alert">{t('sources.failedToLoad')}</p>
             ) : filteredSources.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-[200px] text-muted-foreground">
                 <FileText className="h-12 w-12 mb-2 opacity-50" />
@@ -263,7 +235,7 @@ export function AddExistingSourceDialog({
           </ScrollArea>
 
           {/* Truncation Warning */}
-          {allSources.length >= 100 && !debouncedSearchQuery && (
+          {filteredSources.length >= 100 && !query && (
             <p className="text-xs text-muted-foreground">
               {t('sources.showingFirst100')}
             </p>

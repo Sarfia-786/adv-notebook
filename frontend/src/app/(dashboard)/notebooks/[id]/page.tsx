@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useMemo } from 'react'
 import { useParams } from 'next/navigation'
 import { AppShell } from '@/components/layout/AppShell'
 import { NotebookHeader } from '../components/NotebookHeader'
@@ -62,7 +62,7 @@ export default function NotebookPage() {
   const [mobileActiveTab, setMobileActiveTab] = useState<'sources' | 'notes' | 'chat'>('chat')
 
   // Context selection state
-  const [contextSelections, setContextSelections] = useState<ContextSelections>({
+  const [overrides, setContextSelections] = useState<ContextSelections>({
     sources: {},
     notes: {}
   })
@@ -75,24 +75,10 @@ export default function NotebookPage() {
   // Same idea for notes loaded later (notes are binary: included/off).
   const [noteContextDefault, setNoteContextDefault] = useState<NoteContextDefault>('include')
 
-  // Initialize and update selections when sources load or change
-  useEffect(() => {
-    if (sources && sources.length > 0) {
-      setContextSelections(prev => ({
-        ...prev,
-        sources: computeSourceSelections(prev.sources, sources, sourceContextDefault),
-      }))
-    }
-  }, [sources, sourceContextDefault])
-
-  useEffect(() => {
-    if (notes && notes.length > 0) {
-      setContextSelections(prev => ({
-        ...prev,
-        notes: computeNoteSelections(prev.notes, notes, noteContextDefault),
-      }))
-    }
-  }, [notes, noteContextDefault])
+  const contextSelections = useMemo(() => ({
+    sources: computeSourceSelections(overrides.sources, sources ?? [], sourceContextDefault),
+    notes: computeNoteSelections(overrides.notes, notes ?? [], noteContextDefault),
+  }), [overrides, sources, notes, sourceContextDefault, noteContextDefault])
 
   const handleSourceContextModeChange = (sourceId: string, mode: ContextMode) => {
     setContextSelections(prev => ({

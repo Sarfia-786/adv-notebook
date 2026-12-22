@@ -46,6 +46,7 @@ dependencies = [
     "numpy>=2.4.1",
     "pycountry>=26.2.16",
     "babel>=2.18.0",
+    "reportlab>=4.4,<5",
 ]
 
 [tool.setuptools]
@@ -61,18 +62,26 @@ build-backend = "setuptools.build_meta"
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.18.1",
     "mypy>=1.11.1",
+    "playwright>=1.56,<2",
     "pre-commit>=4.1.0",
     "pytest>=9.0.3",
     "pytest-asyncio>=1.2.0",
     "pytest-cov>=7.0.0",
     "ruff>=0.14.13",
+    "types-pyyaml>=6.0.12.20261220",
     "types-requests>=2.32.4.20250913",
 ]
 notebooks = [
     "ipykernel>=6.29.5",
     "ipywidgets>=8.1.5",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["vendor", ".git", "frontend", "node_modules", "dist", "build"]
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.isort]
 profile = "black"

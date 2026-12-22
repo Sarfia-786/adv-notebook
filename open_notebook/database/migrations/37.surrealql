@@ -1,0 +1,82 @@
+-- Migration 37: Batch 8 (R41-F36..R41-F40) SCHEMAFULL state tables with composite tenant indexes,
+-- optimistic locking version, and soft-delete deleted_at.
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_regional_shard_directory_f36 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_regional_shard_directory_f36 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_regional_shard_directory_f36 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_regional_shard_directory_f36 FIELDS tenant_id, run_id UNIQUE;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_regional_shard_directory_f36 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_regional_shard_directory_f36 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_regional_shard_directory_f36 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_regional_shard_directory_f36 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_regional_shard_directory_f36 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_regional_shard_directory_f36 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_regional_shard_directory_f36 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_regional_shard_directory_f36 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_regional_shard_directory_f36 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f36_tenant_idem ON adv_notebook_regional_shard_directory_f36 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f36_tenant_created ON adv_notebook_regional_shard_directory_f36 FIELDS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_ecosystem_federation_links_f37 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_ecosystem_federation_links_f37 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_ecosystem_federation_links_f37 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_ecosystem_federation_links_f37 FIELDS tenant_id, run_id UNIQUE;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_ecosystem_federation_links_f37 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_ecosystem_federation_links_f37 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_ecosystem_federation_links_f37 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_ecosystem_federation_links_f37 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_ecosystem_federation_links_f37 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_ecosystem_federation_links_f37 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_ecosystem_federation_links_f37 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_ecosystem_federation_links_f37 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_ecosystem_federation_links_f37 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f37_tenant_idem ON adv_notebook_ecosystem_federation_links_f37 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f37_tenant_created ON adv_notebook_ecosystem_federation_links_f37 FIELDS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_web_workspace_sessions_f38 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_web_workspace_sessions_f38 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_web_workspace_sessions_f38 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_web_workspace_sessions_f38 FIELDS tenant_id, run_id UNIQUE;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_web_workspace_sessions_f38 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_web_workspace_sessions_f38 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_web_workspace_sessions_f38 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_web_workspace_sessions_f38 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_web_workspace_sessions_f38 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_web_workspace_sessions_f38 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_web_workspace_sessions_f38 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_web_workspace_sessions_f38 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_web_workspace_sessions_f38 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f38_tenant_idem ON adv_notebook_web_workspace_sessions_f38 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f38_tenant_created ON adv_notebook_web_workspace_sessions_f38 FIELDS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_desktop_sync_state_f39 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_desktop_sync_state_f39 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_desktop_sync_state_f39 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_desktop_sync_state_f39 FIELDS tenant_id, run_id UNIQUE;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_desktop_sync_state_f39 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_desktop_sync_state_f39 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_desktop_sync_state_f39 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_desktop_sync_state_f39 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_desktop_sync_state_f39 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_desktop_sync_state_f39 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_desktop_sync_state_f39 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_desktop_sync_state_f39 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_desktop_sync_state_f39 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f39_tenant_idem ON adv_notebook_desktop_sync_state_f39 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f39_tenant_created ON adv_notebook_desktop_sync_state_f39 FIELDS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_platform_integration_bindings_f40 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_platform_integration_bindings_f40 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_platform_integration_bindings_f40 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_platform_integration_bindings_f40 FIELDS tenant_id, run_id UNIQUE;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_platform_integration_bindings_f40 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_platform_integration_bindings_f40 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_platform_integration_bindings_f40 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_platform_integration_bindings_f40 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_platform_integration_bindings_f40 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_platform_integration_bindings_f40 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_platform_integration_bindings_f40 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_platform_integration_bindings_f40 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_platform_integration_bindings_f40 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f40_tenant_idem ON adv_notebook_platform_integration_bindings_f40 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f40_tenant_created ON adv_notebook_platform_integration_bindings_f40 FIELDS tenant_id, created_at;

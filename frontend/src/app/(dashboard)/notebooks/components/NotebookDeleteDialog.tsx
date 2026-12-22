@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,7 +26,12 @@ interface NotebookDeleteDialogProps {
   redirectAfterDelete?: boolean
 }
 
-export function NotebookDeleteDialog({
+export function NotebookDeleteDialog(props: NotebookDeleteDialogProps) {
+  if (!props.open) return null
+  return <NotebookDeleteDialogContent key={props.notebookId} {...props} />
+}
+
+function NotebookDeleteDialogContent({
   open,
   onOpenChange,
   notebookId,
@@ -36,13 +41,6 @@ export function NotebookDeleteDialog({
   const { t } = useTranslation()
   const router = useRouter()
   const [sourceAction, setSourceAction] = useState<'keep' | 'delete'>('keep')
-
-  // Reset state when dialog opens
-  useEffect(() => {
-    if (open) {
-      setSourceAction('keep')
-    }
-  }, [open, notebookId])
 
   // Fetch delete preview when dialog is open
   const { data: preview, isLoading: isLoadingPreview, error: previewError } = useNotebookDeletePreview(

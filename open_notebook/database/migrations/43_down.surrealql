@@ -1,0 +1,7 @@
+-- Migration 43 Down: Remove Batch 14 (R41-F66..R41-F70) SCHEMAFULL tables.
+
+REMOVE TABLE IF EXISTS adv_notebook_pii_phi_redaction_f70;
+REMOVE TABLE IF EXISTS adv_notebook_e2ee_research_vaults_f69;
+REMOVE TABLE IF EXISTS adv_notebook_sovereign_local_mode_f68;
+REMOVE TABLE IF EXISTS adv_notebook_chat_escalation_sync_f67;
+REMOVE TABLE IF EXISTS adv_notebook_peer_review_queue_f66;

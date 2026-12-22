@@ -1,0 +1,82 @@
+-- Migration 35: Batch 6 (R41-F26..R41-F30) SCHEMAFULL state tables with composite tenant indexes,
+-- optimistic locking version, and soft-delete deleted_at.
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_comms_delivery_log_f26 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_comms_delivery_log_f26 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_comms_delivery_log_f26 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_comms_delivery_log_f26 FIELDS tenant_id, run_id UNIQUE;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_comms_delivery_log_f26 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_comms_delivery_log_f26 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_comms_delivery_log_f26 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_comms_delivery_log_f26 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_comms_delivery_log_f26 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_comms_delivery_log_f26 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_comms_delivery_log_f26 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_comms_delivery_log_f26 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_comms_delivery_log_f26 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f26_tenant_idem ON adv_notebook_comms_delivery_log_f26 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f26_tenant_created ON adv_notebook_comms_delivery_log_f26 FIELDS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_enterprise_scim_sync_f27 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_enterprise_scim_sync_f27 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_enterprise_scim_sync_f27 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_enterprise_scim_sync_f27 FIELDS tenant_id, run_id UNIQUE;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_enterprise_scim_sync_f27 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_enterprise_scim_sync_f27 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_enterprise_scim_sync_f27 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_enterprise_scim_sync_f27 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_enterprise_scim_sync_f27 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_enterprise_scim_sync_f27 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_enterprise_scim_sync_f27 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_enterprise_scim_sync_f27 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_enterprise_scim_sync_f27 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f27_tenant_idem ON adv_notebook_enterprise_scim_sync_f27 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f27_tenant_created ON adv_notebook_enterprise_scim_sync_f27 FIELDS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_graph_sync_entities_f28 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_graph_sync_entities_f28 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_graph_sync_entities_f28 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_graph_sync_entities_f28 FIELDS tenant_id, run_id UNIQUE;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_graph_sync_entities_f28 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_graph_sync_entities_f28 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_graph_sync_entities_f28 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_graph_sync_entities_f28 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_graph_sync_entities_f28 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_graph_sync_entities_f28 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_graph_sync_entities_f28 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_graph_sync_entities_f28 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_graph_sync_entities_f28 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f28_tenant_idem ON adv_notebook_graph_sync_entities_f28 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f28_tenant_created ON adv_notebook_graph_sync_entities_f28 FIELDS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_audio_media_sessions_f29 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_audio_media_sessions_f29 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_audio_media_sessions_f29 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_audio_media_sessions_f29 FIELDS tenant_id, run_id UNIQUE;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_audio_media_sessions_f29 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_audio_media_sessions_f29 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_audio_media_sessions_f29 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_audio_media_sessions_f29 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_audio_media_sessions_f29 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_audio_media_sessions_f29 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_audio_media_sessions_f29 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_audio_media_sessions_f29 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_audio_media_sessions_f29 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f29_tenant_idem ON adv_notebook_audio_media_sessions_f29 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f29_tenant_created ON adv_notebook_audio_media_sessions_f29 FIELDS tenant_id, created_at;
+
+DEFINE TABLE IF NOT EXISTS adv_notebook_ocr_extraction_jobs_f30 SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS run_id ON adv_notebook_ocr_extraction_jobs_f30 TYPE string;
+DEFINE FIELD IF NOT EXISTS tenant_id ON adv_notebook_ocr_extraction_jobs_f30 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_run ON adv_notebook_ocr_extraction_jobs_f30 FIELDS tenant_id, run_id UNIQUE;
+DEFINE FIELD IF NOT EXISTS idempotency_key ON adv_notebook_ocr_extraction_jobs_f30 TYPE string;
+DEFINE FIELD IF NOT EXISTS request_fingerprint ON adv_notebook_ocr_extraction_jobs_f30 TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON adv_notebook_ocr_extraction_jobs_f30 TYPE string;
+DEFINE FIELD IF NOT EXISTS payload_json ON adv_notebook_ocr_extraction_jobs_f30 TYPE string;
+DEFINE FIELD IF NOT EXISTS audit_checksum ON adv_notebook_ocr_extraction_jobs_f30 TYPE string;
+DEFINE FIELD IF NOT EXISTS version ON adv_notebook_ocr_extraction_jobs_f30 TYPE int DEFAULT 1;
+DEFINE FIELD IF NOT EXISTS deleted_at ON adv_notebook_ocr_extraction_jobs_f30 TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created_at ON adv_notebook_ocr_extraction_jobs_f30 TYPE string;
+DEFINE FIELD IF NOT EXISTS updated_at ON adv_notebook_ocr_extraction_jobs_f30 TYPE string;
+DEFINE INDEX IF NOT EXISTS idx_f30_tenant_idem ON adv_notebook_ocr_extraction_jobs_f30 FIELDS tenant_id, idempotency_key UNIQUE;
+DEFINE INDEX IF NOT EXISTS idx_f30_tenant_created ON adv_notebook_ocr_extraction_jobs_f30 FIELDS tenant_id, created_at;

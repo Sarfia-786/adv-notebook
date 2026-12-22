@@ -5,7 +5,7 @@ from enum import Enum
 from typing import Any, List, Optional, Type
 
 from loguru import logger
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from tenacity import (
     AsyncRetrying,
     RetryCallState,
@@ -73,8 +73,7 @@ class RetryConfig(BaseModel):
         default=RetryLogLevel.INFO, description="Log level for retry attempt messages"
     )
 
-    class Config:
-        arbitrary_types_allowed = True
+    model_config = ConfigDict(arbitrary_types_allowed=True)
 
     @model_validator(mode='after')
     def validate_wait_times(self) -> 'RetryConfig':

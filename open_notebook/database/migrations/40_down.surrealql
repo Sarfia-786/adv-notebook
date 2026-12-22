@@ -1,0 +1,7 @@
+-- Rollback Migration 40: Batch 11 (R41-F51..R41-F55)
+
+REMOVE TABLE IF EXISTS adv_notebook_meeting_ticket_ingest_f55;
+REMOVE TABLE IF EXISTS adv_notebook_live_connectors_f54;
+REMOVE TABLE IF EXISTS adv_notebook_podcast_rss_feeds_f53;
+REMOVE TABLE IF EXISTS adv_notebook_slide_briefing_decks_f52;
+REMOVE TABLE IF EXISTS adv_notebook_multilingual_dubs_f51;
