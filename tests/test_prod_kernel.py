@@ -116,7 +116,7 @@ async def test_debit_requires_explicit_receipt(monkeypatch: pytest.MonkeyPatch) 
     with pytest.raises(ServiceUnavailableError, match="Admission"):
         await repo.get_by_idempotency_key("tenant", "request")
     assert query.await_count == 1
-    assert query.await_args.args[1]["cost"] == 1
+    assert query.await_args_list[0].args[1]["cost"] == 1
 
 
 @pytest.mark.asyncio
