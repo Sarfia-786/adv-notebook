@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   Select,
   SelectContent,
@@ -41,10 +41,6 @@ export function ModelSelector({
   const { data: models, isLoading } = useModels()
   const { data: defaults } = useModelDefaults()
 
-  useEffect(() => {
-    setSelectedModel(currentModel || 'default')
-  }, [currentModel])
-
   // Filter for language models only and sort by name
   const languageModels = useMemo(() => {
     if (!models) {
@@ -58,7 +54,7 @@ export function ModelSelector({
   const defaultModel = useMemo(() => {
     if (!defaults?.default_chat_model) return undefined
     return languageModels.find(model => model.id === defaults.default_chat_model)
-  }, [defaults?.default_chat_model, languageModels])
+  }, [defaults, languageModels])
 
   const currentModelName = useMemo(() => {
     if (currentModel) {
@@ -68,7 +64,7 @@ export function ModelSelector({
       return defaultModel.name
     }
     return t('common.default')
-  }, [currentModel, languageModels, defaultModel, t('common.default')])
+  }, [currentModel, languageModels, defaultModel, t])
 
   const handleSave = () => {
     onModelChange(selectedModel === 'default' ? undefined : selectedModel)
@@ -82,7 +78,10 @@ export function ModelSelector({
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={next => {
+      if (next) setSelectedModel(currentModel || 'default')
+      setOpen(next)
+    }}>
       <DialogTrigger asChild>
         <Button 
           variant="outline" 

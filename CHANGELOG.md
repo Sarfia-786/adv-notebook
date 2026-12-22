@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Notebook and source views** preserve unsaved edits, ignore superseded list results and refresh completed jobs. Switching providers or reopening a credential dialog clears unsaved keys. Media queries now unsubscribe when the viewport condition changes.
+
 - **Studio quotas** now require confirmation of each debit and detect stale bucket updates. The live verification gate exercises concurrent clients on the same RocksDB engine as Compose.
 
 - **Studio** clears the error state when retrying a failed list or health check. Updated frontend dependencies to address npm advisories. The test environment now requires Node 22.22.2+, 24.15+ on 24.x or 26+.

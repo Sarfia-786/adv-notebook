@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useId } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -130,7 +130,8 @@ export function DefaultModelSelectors({
   const { t } = useTranslation()
   const updateDefaults = useUpdateModelDefaults()
   const autoAssign = useAutoAssignDefaults()
-  const { setValue, watch } = useForm<ModelDefaults>({ defaultValues: defaults })
+  const { setValue, control } = useForm<ModelDefaults>({ defaultValues: defaults })
+  const values = useWatch({ control })
   const generatedId = useId()
 
   const [showEmbeddingDialog, setShowEmbeddingDialog] = useState(false)
@@ -182,7 +183,7 @@ export function DefaultModelSelectors({
 
   const getModelsForType = (type: ModelType) => models.filter(m => m.type === type)
 
-  const chatModelName = models.find(m => m.id === watch('default_chat_model'))?.name
+  const chatModelName = models.find(m => m.id === values.default_chat_model)?.name
 
   const missingRequired = defaultConfigs
     .filter(c => {
@@ -225,7 +226,7 @@ export function DefaultModelSelectors({
               key={config.key}
               config={config}
               available={getModelsForType(config.modelType)}
-              currentValue={watch(config.key) || undefined}
+              currentValue={values[config.key] || undefined}
               onChange={handleChange}
               chatModelName={chatModelName}
             />
@@ -241,7 +242,7 @@ export function DefaultModelSelectors({
                   key={config.key}
                   config={config}
                   available={getModelsForType(config.modelType)}
-                  currentValue={watch(config.key) || undefined}
+                  currentValue={values[config.key] || undefined}
                   onChange={handleChange}
                   showDescription
                   chatModelName={chatModelName}

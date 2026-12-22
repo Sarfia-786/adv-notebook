@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, memo } from 'react'
+import React, { useEffect, useRef, memo } from 'react'
 import { SourceListResponse } from '@/lib/types/api'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -126,15 +126,6 @@ function SourceCardImpl({
   // Only fetch status for sources that might have async processing
   const sourceWithStatus = source as SourceListResponse & { command_id?: string; status?: string }
 
-  // Track processing state to continue polling until we detect completion
-  const [wasProcessing, setWasProcessing] = useState(false)
-
-  // Only poll status while the source is actually being processed (or just finished
-  // and we still need one more poll to catch completion). The list endpoint already
-  // populates `status` alongside `command_id`, so we no longer poll for every
-  // completed source — that scaled linearly with the number of cards and caused the
-  // list lag reported in #503.
-  //
   // A command status that is missing or "unknown" still renders as "new",
   // so keep polling until it resolves instead of leaving the card stuck.
   const sourceIsProcessing =
@@ -143,7 +134,7 @@ function SourceCardImpl({
     sourceWithStatus.status === 'running' ||
     sourceWithStatus.status === 'unknown' ||
     (!!sourceWithStatus.command_id && !sourceWithStatus.status)
-  const shouldFetchStatus = sourceIsProcessing || wasProcessing
+  const shouldFetchStatus = sourceIsProcessing
 
   const { data: statusData, isLoading: statusLoading } = useSourceStatus(
     source.id,
@@ -157,37 +148,20 @@ function SourceCardImpl({
     ? rawStatus
     : (sourceWithStatus.command_id ? 'new' : 'completed')
 
-
-  // Remember pending list data even when the first polled status is terminal.
+  // Track transitions independently of the query cache. The first poll
+  // can already be terminal even though the list still shows a pending job.
+  const observed = useRef({ command: sourceWithStatus.command_id, pending: sourceIsProcessing, listPending: sourceIsProcessing })
   useEffect(() => {
-    if (sourceIsProcessing) setWasProcessing(true)
-  }, [sourceIsProcessing, sourceWithStatus.command_id])
-
-  // Track processing state and detect completion
-  useEffect(() => {
-    const currentStatusFromData = statusData?.status || sourceWithStatus.status
-
-    // Remember unresolved responses even after a stale terminal cache was read.
-    if (
-      currentStatusFromData === 'new' ||
-      currentStatusFromData === 'running' ||
-      currentStatusFromData === 'queued' ||
-      currentStatusFromData === 'unknown'
-    ) {
-      setWasProcessing(true)
+    const last = observed.current
+    const changed = last.command !== sourceWithStatus.command_id
+    const pending = currentStatus !== 'completed' && currentStatus !== 'failed'
+    const wasPending = changed ? sourceIsProcessing : last.pending || (!last.listPending && sourceIsProcessing)
+    observed.current = { command: sourceWithStatus.command_id, pending, listPending: sourceIsProcessing }
+    if (wasPending && !pending && onRefresh) {
+      setTimeout(onRefresh, 500)
     }
+  }, [currentStatus, onRefresh, sourceIsProcessing, sourceWithStatus.command_id])
 
-    // If we were processing and now completed/failed, trigger refresh and stop polling
-    if (wasProcessing &&
-        (currentStatusFromData === 'completed' || currentStatusFromData === 'failed')) {
-      setWasProcessing(false) // Stop polling
-
-      if (onRefresh) {
-        setTimeout(() => onRefresh(), 500) // Small delay to ensure API is updated
-      }
-    }
-  }, [statusData, sourceWithStatus.status, wasProcessing, onRefresh, source.id])
-  
   const statusConfig = statusConfigMap[currentStatus] || statusConfigMap.completed
   const StatusIcon = statusConfig.icon
   const sourceType = getSourceType(source)

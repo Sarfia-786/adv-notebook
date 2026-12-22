@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import { LoaderIcon, BookOpen, Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -15,7 +15,11 @@ interface NotebookAssociationsProps {
   onSave?: () => void
 }
 
-export function NotebookAssociations({
+export function NotebookAssociations(props: NotebookAssociationsProps) {
+  return <NotebookAssociationsContent key={JSON.stringify([props.sourceId, ...props.currentNotebookIds])} {...props} />
+}
+
+function NotebookAssociationsContent({
   sourceId,
   currentNotebookIds,
   onSave,
@@ -27,11 +31,6 @@ export function NotebookAssociations({
   const { data: notebooks, isLoading } = useNotebooks()
   const addSources = useAddSourcesToNotebook()
   const removeFromNotebook = useRemoveSourceFromNotebook()
-
-  // Update selected notebooks when current changes (after save)
-  useEffect(() => {
-    setSelectedNotebookIds(currentNotebookIds)
-  }, [currentNotebookIds])
 
   const hasChanges = useMemo(() => {
     const current = new Set(currentNotebookIds)

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
@@ -88,6 +88,9 @@ function LogoPebbles({ className }: { className?: string }) {
 
 type CreateTarget = 'source' | 'notebook' | 'podcast'
 
+// The platform is constant for the lifetime of the page.
+const subscribeToPlatform = () => () => {}
+
 export function AppSidebar() {
   const { t } = useTranslation()
   const navigation = getNavigation(t)
@@ -106,12 +109,11 @@ export function AppSidebar() {
     .sort((a, b) => b.href.length - a.href.length)[0]?.href
 
   const [createMenuOpen, setCreateMenuOpen] = useState(false)
-  const [isMac, setIsMac] = useState(true) // Default to Mac for SSR
-
-  // Detect platform for keyboard shortcut display
-  useEffect(() => {
-    setIsMac(navigator.platform.toLowerCase().includes('mac'))
-  }, [])
+  const isMac = useSyncExternalStore(
+    subscribeToPlatform,
+    () => navigator.platform.toLowerCase().includes('mac'),
+    () => true,
+  )
 
   const handleCreateSelection = (target: CreateTarget) => {
     setCreateMenuOpen(false)

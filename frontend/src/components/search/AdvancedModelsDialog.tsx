@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -28,7 +28,12 @@ interface AdvancedModelsDialogProps {
   }) => void
 }
 
-export function AdvancedModelsDialog({
+export function AdvancedModelsDialog(props: AdvancedModelsDialogProps) {
+  if (!props.open) return null
+  return <AdvancedModelsDialogContent key={JSON.stringify(props.defaultModels)} {...props} />
+}
+
+function AdvancedModelsDialogContent({
   open,
   onOpenChange,
   defaultModels,
@@ -38,13 +43,6 @@ export function AdvancedModelsDialog({
   const [strategyModel, setStrategyModel] = useState(defaultModels.strategy)
   const [answerModel, setAnswerModel] = useState(defaultModels.answer)
   const [finalAnswerModel, setFinalAnswerModel] = useState(defaultModels.finalAnswer)
-
-  // Update local state when defaultModels change
-  useEffect(() => {
-    setStrategyModel(defaultModels.strategy)
-    setAnswerModel(defaultModels.answer)
-    setFinalAnswerModel(defaultModels.finalAnswer)
-  }, [defaultModels])
 
   const handleSave = () => {
     onSave({

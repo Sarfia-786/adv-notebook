@@ -45,10 +45,6 @@ export function InlineEdit({
     }
   }, [isEditing])
 
-  useEffect(() => {
-    setEditValue(value)
-  }, [value])
-
   const handleSave = async () => {
     if (editValue.trim() === value.trim()) {
       setIsEditing(false)
@@ -93,6 +89,7 @@ export function InlineEdit({
         onClick={(e) => {
           e.preventDefault()
           e.stopPropagation()
+          setEditValue(value)
           setIsEditing(true)
         }}
       >

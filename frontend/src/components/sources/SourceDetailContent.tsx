@@ -106,12 +106,11 @@ function SourceDetailContentInner({
   const [insights, setInsights] = useState<SourceInsightResponse[]>([])
   const [transformations, setTransformations] = useState<Transformation[]>([])
   const [selectedTransformation, setSelectedTransformation] = useState<string>('')
-  const [loadingInsights, setLoadingInsights] = useState(false)
+  const [loadingInsights, setLoadingInsights] = useState(true)
   const [creatingInsight, setCreatingInsight] = useState(false)
   const [copied, setCopied] = useState(false)
   const [isEmbedding, setIsEmbedding] = useState(false)
   const [isDownloadingFile, setIsDownloadingFile] = useState(false)
-  const [fileAvailable, setFileAvailable] = useState<boolean | null>(null)
   const [selectedInsight, setSelectedInsight] = useState<SourceInsightResponse | null>(null)
   const [insightToDelete, setInsightToDelete] = useState<string | null>(null)
   const [deletingInsight, setDeletingInsight] = useState(false)
@@ -125,39 +124,27 @@ function SourceDetailContentInner({
   const updateSource = useUpdateSource()
   const deleteSource = useDeleteSource()
 
-  // file_available comes from the source payload; downloads may flip it later,
-  // so keep it as local state synced from the query data.
-  useEffect(() => {
-    setFileAvailable(typeof source?.file_available === 'boolean' ? source.file_available : null)
-  }, [source?.file_available])
+  const fileAvailable = source?.file_available ?? null
+  const setFileAvailable = (file_available: boolean) => {
+    queryClient.setQueryData<typeof source>(QUERY_KEYS.source(sourceId), previous =>
+      previous && { ...previous, file_available }
+    )
+  }
 
-  const fetchInsights = useCallback(async () => {
-    try {
-      setLoadingInsights(true)
-      const data = await insightsApi.listForSource(sourceId)
-      setInsights(data)
-    } catch (err) {
-      console.error('Failed to fetch insights:', err)
-    } finally {
-      setLoadingInsights(false)
-    }
+  const fetchInsights = useCallback(() => {
+    return insightsApi.listForSource(sourceId)
+      .then(setInsights)
+      .catch(error => console.error('Failed to fetch insights:', error))
+      .finally(() => setLoadingInsights(false))
   }, [sourceId])
 
-  const fetchTransformations = useCallback(async () => {
-    try {
-      const data = await transformationsApi.list()
-      setTransformations(data)
-    } catch (err) {
-      console.error('Failed to fetch transformations:', err)
-    }
-  }, [])
-
   useEffect(() => {
-    if (sourceId) {
-      void fetchInsights()
-      void fetchTransformations()
-    }
-  }, [fetchInsights, fetchTransformations, sourceId])
+    if (!sourceId) return
+    void fetchInsights()
+    transformationsApi.list()
+      .then(setTransformations)
+      .catch(error => console.error('Failed to fetch transformations:', error))
+  }, [fetchInsights, sourceId])
 
   useEffect(() => () => insightPollingRef.current?.abort(), [])
 

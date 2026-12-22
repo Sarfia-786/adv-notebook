@@ -171,7 +171,11 @@ function extractTranscriptEntries(transcript: unknown): TranscriptEntry[] {
   return []
 }
 
-export function EpisodeCard({ episode, onDelete, deleting, onRetry, retrying }: EpisodeCardProps) {
+export function EpisodeCard(props: EpisodeCardProps) {
+  return <EpisodeCardContent key={JSON.stringify([props.episode.audio_url, props.episode.audio_file])} {...props} />
+}
+
+function EpisodeCardContent({ episode, onDelete, deleting, onRetry, retrying }: EpisodeCardProps) {
   const { t, language } = useTranslation()
   const [audioSrc, setAudioSrc] = useState<string | undefined>()
   // Object URL of the audio fetched with the auth header. Only this one can be
@@ -190,9 +194,6 @@ export function EpisodeCard({ episode, onDelete, deleting, onRetry, retrying }: 
     // False once this load is replaced or the card unmounts, so a response
     // that arrives late cannot overwrite the current audio or leak a blob URL.
     let active = true
-    setAudioFailed(false)
-    // The previous object URL is revoked by the cleanup below.
-    setDownloadUrl(undefined)
 
     // If backend exposed a protected endpoint, fetch it with auth headers
     const loadProtectedAudio = async () => {

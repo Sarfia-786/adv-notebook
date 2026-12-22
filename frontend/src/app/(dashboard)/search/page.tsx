@@ -26,12 +26,16 @@ import { SaveToNotebooksDialog } from '@/components/search/SaveToNotebooksDialog
 import { NotebookScopeSelector } from '@/components/search/NotebookScopeSelector'
 
 export default function SearchPage() {
-  const { t } = useTranslation()
-  // URL params
   const searchParams = useSearchParams()
   const urlQuery = searchParams?.get('q') || ''
   const rawMode = searchParams?.get('mode')
   const urlMode = rawMode === 'search' ? 'search' : 'ask'
+
+  return <SearchView key={JSON.stringify([urlQuery, urlMode])} urlQuery={urlQuery} urlMode={urlMode} />
+}
+
+function SearchView({ urlQuery, urlMode }: { urlQuery: string, urlMode: 'ask' | 'search' }) {
+  const { t } = useTranslation()
 
   // Tab state (controlled)
   const [activeTab, setActiveTab] = useState<'ask' | 'search'>(
@@ -87,7 +91,6 @@ export default function SearchPage() {
 
   // Track if we've already auto-triggered from URL params
   const hasAutoTriggeredRef = useRef(false)
-  const lastUrlParamsRef = useRef({ q: '', mode: '' })
 
   const handleSearch = useCallback(() => {
     if (!searchQuery.trim()) return
@@ -137,32 +140,6 @@ export default function SearchPage() {
       hasAutoTriggeredRef.current = true
     }
   }, [urlQuery, urlMode, modelsLoading, defaultAskModel, handleSearch, handleAsk])
-
-  // Handle URL param changes while on page (e.g., from command palette again)
-  useEffect(() => {
-    const currentQ = searchParams?.get('q') || ''
-    const rawCurrentMode = searchParams?.get('mode')
-    const currentMode = rawCurrentMode === 'search' ? 'search' : 'ask'
-
-    // Check if URL params have changed
-    if (currentQ !== lastUrlParamsRef.current.q || currentMode !== lastUrlParamsRef.current.mode) {
-      lastUrlParamsRef.current = { q: currentQ, mode: currentMode }
-
-      if (currentQ) {
-        // Update state based on mode
-        if (currentMode === 'search') {
-          setSearchQuery(currentQ)
-          setActiveTab('search')
-          // Reset trigger flag so we auto-trigger with new params
-          hasAutoTriggeredRef.current = false
-        } else {
-          setAskQuestion(currentQ)
-          setActiveTab('ask')
-          hasAutoTriggeredRef.current = false
-        }
-      }
-    }
-  }, [searchParams])
 
   return (
     <AppShell>

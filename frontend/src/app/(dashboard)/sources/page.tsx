@@ -41,56 +41,45 @@ export default function SourcesPage() {
   const hasMoreRef = useRef(true)
   const PAGE_SIZE = 30
 
-  const fetchSources = useCallback(async (reset = false) => {
-    try {
-      // Check flags before proceeding
-      if (!reset && (loadingMoreRef.current || !hasMoreRef.current)) {
-        return
-      }
+  const inFlight = useRef<AbortController | null>(null)
 
-      if (reset) {
-        setLoading(true)
-        offsetRef.current = 0
-        setSources([])
-        hasMoreRef.current = true
-      } else {
-        loadingMoreRef.current = true
-        setLoadingMore(true)
-      }
-
-      const data = await sourcesApi.list({
-        limit: PAGE_SIZE,
-        offset: offsetRef.current,
-        sort_by: sortBy,
-        sort_order: sortOrder,
-      })
-
-      if (reset) {
-        setSources(data)
-      } else {
-        setSources(prev => [...prev, ...data])
-      }
-
-      // Check if we have more data
-      const hasMoreData = data.length === PAGE_SIZE
-      hasMoreRef.current = hasMoreData
-      offsetRef.current += data.length
-    } catch (err) {
+  const fetchSources = useCallback((reset = false) => {
+    if (!reset && (loadingMoreRef.current || !hasMoreRef.current)) return
+    inFlight.current?.abort()
+    const request = new AbortController()
+    inFlight.current = request
+    loadingMoreRef.current = true
+    const offset = reset ? 0 : offsetRef.current
+    return sourcesApi.list({
+      limit: PAGE_SIZE,
+      offset,
+      sort_by: sortBy,
+      sort_order: sortOrder,
+    }, request.signal).then(data => {
+      if (request.signal.aborted) return
+      setError(null)
+      setSources(previous => reset ? data : [...previous, ...data])
+      hasMoreRef.current = data.length === PAGE_SIZE
+      offsetRef.current = offset + data.length
+    }).catch(err => {
+      if (request.signal.aborted) return
       console.error('Failed to fetch sources:', err)
       setError(failedToLoadMessage)
       toast.error(failedToLoadMessage)
-    } finally {
-      setLoading(false)
-      setLoadingMore(false)
-      loadingMoreRef.current = false
-    }
+    }).finally(() => {
+      if (!request.signal.aborted) {
+        setLoading(false)
+        setLoadingMore(false)
+        loadingMoreRef.current = false
+        inFlight.current = null
+      }
+    })
   }, [sortBy, sortOrder, failedToLoadMessage])
 
-  // Initial load and when sort changes
   useEffect(() => {
-    fetchSources(true)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sortBy, sortOrder])
+    void fetchSources(true)
+    return () => inFlight.current?.abort()
+  }, [fetchSources])
 
   useEffect(() => {
     // Focus the table when component mounts or sources change
@@ -98,6 +87,28 @@ export default function SourcesPage() {
       tableRef.current.focus()
     }
   }, [sources])
+
+  const scrollToSelectedRow = (index: number) => {
+    const scrollContainer = scrollContainerRef.current
+    if (!scrollContainer) return
+
+    // Find the selected row element
+    const rows = scrollContainer.querySelectorAll('tbody tr')
+    const selectedRow = rows[index] as HTMLElement
+    if (!selectedRow) return
+
+    const containerRect = scrollContainer.getBoundingClientRect()
+    const rowRect = selectedRow.getBoundingClientRect()
+
+    // Check if row is above visible area
+    if (rowRect.top < containerRect.top) {
+      selectedRow.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+    // Check if row is below visible area
+    else if (rowRect.bottom > containerRect.bottom) {
+      selectedRow.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    }
+  }
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -146,28 +157,6 @@ export default function SourcesPage() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [sources, selectedIndex, router])
 
-  const scrollToSelectedRow = (index: number) => {
-    const scrollContainer = scrollContainerRef.current
-    if (!scrollContainer) return
-
-    // Find the selected row element
-    const rows = scrollContainer.querySelectorAll('tbody tr')
-    const selectedRow = rows[index] as HTMLElement
-    if (!selectedRow) return
-
-    const containerRect = scrollContainer.getBoundingClientRect()
-    const rowRect = selectedRow.getBoundingClientRect()
-
-    // Check if row is above visible area
-    if (rowRect.top < containerRect.top) {
-      selectedRow.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
-    // Check if row is below visible area
-    else if (rowRect.bottom > containerRect.bottom) {
-      selectedRow.scrollIntoView({ behavior: 'smooth', block: 'end' })
-    }
-  }
-
   // Set up scroll listener after sources are loaded
   useEffect(() => {
     const scrollContainer = scrollContainerRef.current
@@ -188,7 +177,8 @@ export default function SourcesPage() {
 
         // Load more when within 200px of the bottom
         if (distanceFromBottom < 200 && !loadingMoreRef.current && hasMoreRef.current) {
-          fetchSources(false)
+          setLoadingMore(true)
+          void fetchSources(false)
         }
       }, 100)
     }
@@ -205,6 +195,7 @@ export default function SourcesPage() {
   }, [fetchSources, sources.length])
 
   const toggleSort = (field: SourceSortField) => {
+    setLoading(true)
     setSelectedIndex(0)
     if (sortBy === field) {
       // Toggle order if clicking the same field

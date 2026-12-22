@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect, useMemo } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { LoaderIcon, CheckCircleIcon, XCircleIcon } from 'lucide-react'
@@ -110,7 +110,7 @@ export function AddSourceDialog({
   const [selectedNotebooks, setSelectedNotebooks] = useState<string[]>(
     defaultNotebookId ? [defaultNotebookId] : []
   )
-  const [selectedTransformations, setSelectedTransformations] = useState<string[]>([])
+  const [chosenTransformations, setSelectedTransformations] = useState<string[] | null>(null)
 
   // Batch-specific state
   const [urlValidationErrors, setUrlValidationErrors] = useState<{ url: string; line: number }[]>([])
@@ -139,7 +139,6 @@ export function AddSourceDialog({
     register,
     handleSubmit,
     control,
-    watch,
     setValue,
     formState: { errors },
     reset,
@@ -153,15 +152,12 @@ export function AddSourceDialog({
     },
   })
 
+  const selectedTransformations = chosenTransformations ??
+    transformations.filter(item => item.apply_default).map(item => item.id)
+
   // Initialize form values when settings and transformations are loaded
   useEffect(() => {
     if (settings && transformations.length > 0) {
-      const defaultTransformations = transformations
-        .filter(t => t.apply_default)
-        .map(t => t.id)
-
-      setSelectedTransformations(defaultTransformations)
-
       // Reset form with proper embed value based on settings
       const embedValue = settings.default_embedding_option === 'always' ||
                          (settings.default_embedding_option === 'ask')
@@ -184,11 +180,10 @@ export function AddSourceDialog({
     }
   }, [])
 
-  const selectedType = watch('type')
-  const watchedUrl = watch('url')
-  const watchedContent = watch('content')
-  const watchedFile = watch('file')
-  const watchedTitle = watch('title')
+  const [selectedType, watchedUrl, watchedContent, watchedFile, watchedTitle] = useWatch({
+    control,
+    name: ['type', 'url', 'content', 'file', 'title'],
+  })
 
   // Batch mode detection
   const { isBatchMode, itemCount, parsedUrls, parsedFiles } = useMemo(() => {
@@ -335,7 +330,8 @@ export function AddSourceDialog({
 
   // Batch submission
   const submitBatch = async (data: CreateSourceFormData): Promise<{ success: number; failed: number }> => {
-    const results = { success: 0, failed: 0 }
+    let success = 0
+    let failed = 0
     const items: { type: 'url' | 'file'; value: string | File }[] = []
 
     // Collect items to process
@@ -380,20 +376,20 @@ export function AddSourceDialog({
         }
 
         await createSource.mutateAsync(createRequest)
-        results.success++
+        success++
       } catch (error) {
         console.error(`Error creating source for ${itemLabel}:`, error)
-        results.failed++
+        failed++
       }
 
       setBatchProgress(prev => prev ? {
         ...prev,
-        completed: results.success,
-        failed: results.failed,
+        completed: success,
+        failed,
       } : null)
     }
 
-    return results
+    return { success, failed }
   }
 
   // Files over the proxy limit are cut off by the Next.js rewrite and come back as a bare 500.
@@ -542,16 +538,7 @@ export function AddSourceDialog({
     setCheckingDuplicates(false)
     probeRef.current += 1
 
-    // Reset to default transformations
-    if (transformations.length > 0) {
-      const defaultTransformations = transformations
-        .filter(t => t.apply_default)
-        .map(t => t.id)
-      setSelectedTransformations(defaultTransformations)
-    } else {
-      setSelectedTransformations([])
-    }
-
+    setSelectedTransformations(null)
     onOpenChange(false)
   }
 
@@ -647,7 +634,7 @@ export function AddSourceDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="min-w-0">
+        <form onSubmit={event => void handleSubmit(onSubmit)(event)} className="min-w-0">
           <WizardContainer
             currentStep={currentStep}
             steps={WIZARD_STEPS}

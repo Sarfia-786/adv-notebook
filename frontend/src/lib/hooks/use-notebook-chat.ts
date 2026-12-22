@@ -26,7 +26,7 @@ interface UseNotebookChatParams {
 export function useNotebookChat({ notebookId, sources, notes, contextSelections }: UseNotebookChatParams) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
-  const [currentSessionId, setCurrentSessionId] = useState<string | null>(null)
+  const [selectedSession, setCurrentSessionId] = useState<string | null>(null)
   const [messages, setMessages] = useState<NotebookChatMessage[]>([])
   const [isSending, setIsSending] = useState(false)
   // Same as isSending, but readable from the session effect without re-running it
@@ -49,6 +49,7 @@ export function useNotebookChat({ notebookId, sources, notes, contextSelections 
     queryFn: () => chatApi.listSessions(notebookId),
     enabled: !!notebookId
   })
+  const currentSessionId = selectedSession ?? sessions[0]?.id ?? null
 
   // Fetch current session with messages
   const {
@@ -72,15 +73,6 @@ export function useNotebookChat({ notebookId, sources, notes, contextSelections 
       setMessages(currentSession.messages)
     }
   }, [currentSession, isSending])
-
-  // Auto-select most recent session when sessions are loaded
-  useEffect(() => {
-    if (sessions.length > 0 && !currentSessionId) {
-      // Sessions are sorted by created date desc from API
-      const mostRecentSession = sessions[0]
-      setCurrentSessionId(mostRecentSession.id)
-    }
-  }, [sessions, currentSessionId])
 
   // Create session mutation
   const createSessionMutation = useMutation({
@@ -129,7 +121,7 @@ export function useNotebookChat({ notebookId, sources, notes, contextSelections 
         queryKey: QUERY_KEYS.notebookChatSessions(notebookId)
       })
       if (currentSessionId === deletedId) {
-        setCurrentSessionId(null)
+        setCurrentSessionId(sessions.find(session => session.id !== deletedId)?.id ?? null)
         setMessages([])
       }
       toast.success(t('chat.sessionDeleted'))

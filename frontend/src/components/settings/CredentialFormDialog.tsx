@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import {
@@ -26,7 +26,12 @@ interface CredentialFormDialogProps {
   credential?: Credential | null
 }
 
-export function CredentialFormDialog({
+export function CredentialFormDialog(props: CredentialFormDialogProps) {
+  if (!props.open) return null
+  return <CredentialFormDialogContent key={JSON.stringify([props.provider, props.credential?.id])} {...props} />
+}
+
+function CredentialFormDialogContent({
   open,
   onOpenChange,
   provider,
@@ -52,47 +57,18 @@ export function CredentialFormDialog({
   // oMLX is a local no-auth endpoint by default (optional --api-key).
   const requiresApiKey = !isVertex && !isOllama && !isOmlx && !isOpenAICompatible
 
-  const [name, setName] = useState('')
+  const [name, setName] = useState(credential?.name ?? '')
   const [apiKey, setApiKey] = useState('')
-  const [baseUrl, setBaseUrl] = useState('')
+  const [baseUrl, setBaseUrl] = useState(
+    credential ? credential.base_url ?? '' : isOmlx ? OMLX_DEFAULT_BASE_URL : ''
+  )
   const [showApiKey, setShowApiKey] = useState(false)
-  const [project, setProject] = useState('')
-  const [location, setLocation] = useState('')
-  const [credentialsPath, setCredentialsPath] = useState('')
-  const [numCtx, setNumCtx] = useState('')
-  const [apiVersion, setApiVersion] = useState('')
-  // Modalities
-  const [modalities, setModalities] = useState<string[]>([])
-
-  useEffect(() => {
-    if (credential) {
-      setName(credential.name || '')
-      setBaseUrl(credential.base_url || '')
-      setApiKey('')
-      setProject(credential.project || '')
-      setLocation(credential.location || '')
-      setCredentialsPath(credential.credentials_path || '')
-      setNumCtx(credential.num_ctx ? String(credential.num_ctx) : '')
-      setApiVersion(credential.api_version || '')
-      setModalities(credential.modalities || [])
-    } else {
-      setName('')
-      // Prefill oMLX default (port 11435 avoids SurrealDB on 8000).
-      setBaseUrl(isOmlx ? OMLX_DEFAULT_BASE_URL : '')
-      setApiKey('')
-      setProject('')
-      setLocation('')
-      setCredentialsPath('')
-      setNumCtx('')
-      // Left empty so the backend default (env var or registry) applies; the
-      // registry default shows as the placeholder.
-      setApiVersion('')
-      setModalities(providerInfo?.modalities ?? ['language'])
-    }
-    // providerInfo keeps a stable reference for a given provider (react-query
-    // caches the list for the whole session), so this only re-runs when the
-    // dialog target or the fetched registry actually changes.
-  }, [credential, provider, providerInfo])
+  const [project, setProject] = useState(credential?.project ?? '')
+  const [location, setLocation] = useState(credential?.location ?? '')
+  const [credentialsPath, setCredentialsPath] = useState(credential?.credentials_path ?? '')
+  const [numCtx, setNumCtx] = useState(credential?.num_ctx ? String(credential.num_ctx) : '')
+  const [apiVersion, setApiVersion] = useState(credential?.api_version ?? '')
+  const modalities = credential ? credential.modalities ?? [] : providerInfo?.modalities ?? ['language']
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()

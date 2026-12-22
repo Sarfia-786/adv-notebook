@@ -1,15 +1,13 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useSyncExternalStore } from 'react'
 import '@/lib/i18n'
 import { LanguageLoadingOverlay } from '@/components/common/LanguageLoadingOverlay'
 
-export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [mounted, setMounted] = useState(false)
+const subscribeToHydration = () => () => {}
 
-  useEffect(() => {
-    setMounted(true)
-  }, [])
+export function I18nProvider({ children }: { children: React.ReactNode }) {
+  const mounted = useSyncExternalStore(subscribeToHydration, () => true, () => false)
 
   // Avoid hydration mismatch by waiting for mount
   if (!mounted) {

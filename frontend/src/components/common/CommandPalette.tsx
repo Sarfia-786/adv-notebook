@@ -85,6 +85,7 @@ export function CommandPalette() {
       if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
         e.preventDefault()
         e.stopPropagation()
+        setQuery('')
         setOpen((open) => !open)
       }
     }
@@ -93,13 +94,6 @@ export function CommandPalette() {
     document.addEventListener('keydown', down, true)
     return () => document.removeEventListener('keydown', down, true)
   }, [])
-
-  // Reset query when dialog closes
-  useEffect(() => {
-    if (!open) {
-      setQuery('')
-    }
-  }, [open])
 
   const handleSelect = useCallback((callback: () => void) => {
     setOpen(false)
@@ -163,7 +157,10 @@ export function CommandPalette() {
   return (
     <CommandDialog
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={value => {
+        if (!value) setQuery('')
+        setOpen(value)
+      }}
       title={t('common.quickActions')}
       description={t('common.quickActionsDesc')}
       className="sm:max-w-lg"
